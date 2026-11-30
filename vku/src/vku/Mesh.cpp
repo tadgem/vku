@@ -5,12 +5,12 @@
 
 vku::Mesh*                                     vku::Mesh::g_ScreenSpaceQuad = nullptr;
 
-static vku::StaticVector<vku::VertexDataPosUv> g_ScreenSpaceQuadVertexData  = {{{-1.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
+static vku::Vector<vku::VertexDataPosUv> g_ScreenSpaceQuadVertexData  = {{{-1.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
                                                                                {{1.0f, -1.0f, 0.0f}, {1.0f, 0.0f}},
                                                                                {{1.0f, 1.0f, 0.0f}, {1.0f, 1.0f}},
                                                                                {{-1.0f, 1.0f, 0.0f}, {0.0f, 1.0f}}};
 
-static vku::StaticVector<uint32_t>             g_ScreenSpaceQuadIndexData   = {0, 1, 2, 2, 3, 0};
+static vku::Vector<uint32_t>             g_ScreenSpaceQuadIndexData   = {0, 1, 2, 2, 3, 0};
 
 void                                           vku::Mesh::InitBuiltInMeshes(vku::VkState& vk)
 {

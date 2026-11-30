@@ -8,8 +8,8 @@ namespace vku
 
 namespace init
 {
-	const StaticVector<const char*> s_ValidationLayers         = {"VK_LAYER_KHRONOS_validation"};
-	const StaticVector<const char*> s_RequiredDeviceExtensions = {"VK_KHR_swapchain"};
+	const Vector<const char*> s_ValidationLayers         = {"VK_LAYER_KHRONOS_validation"};
+	const Vector<const char*> s_RequiredDeviceExtensions = {"VK_KHR_swapchain"};
 
 	void                            CleanupImGui(VkState& vk, bool destroyPool = true);
 	void                            CleanupNanoVG(VkState& vk);

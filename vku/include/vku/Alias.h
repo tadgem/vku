@@ -26,9 +26,6 @@ using IStringStream =
 template <typename _Ty>
 using Vector = VKU_VECTOR_NS::vector<_Ty, STLAllocator<_Ty>>;
 
-template <typename _Ty>
-using StaticVector = VKU_VECTOR_NS::vector<_Ty>;
-
 template <typename _Ty, size_t _Size>
 using Array = VKU_ARRAY_NS::array<_Ty, _Size>;
 
