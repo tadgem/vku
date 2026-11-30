@@ -21,6 +21,8 @@
 
 #define FONS_INVALID -1
 
+#include "errno.h"
+
 enum FONSflags {
   FONS_ZERO_TOPLEFT = 1,
   FONS_ZERO_BOTTOMLEFT = 2,
@@ -1274,9 +1276,15 @@ int fonsAddFont(FONScontext *stash, const char *name, const char *path,
   unsigned char *data = NULL;
 
   // Read in the font data.
+#ifdef __WIN32__
   errno_t result = fopen_s(&fp, path, "rb");
   if (fp == NULL || result)
     goto error;
+#else
+	fp = fopen(path, "rb");
+	if (fp == NULL)
+		goto error;
+#endif
   fseek(fp, 0, SEEK_END);
   dataSize = (int)ftell(fp);
   fseek(fp, 0, SEEK_SET);
@@ -1310,9 +1318,12 @@ int fonsAddFontMem(FONScontext *stash, const char *name, unsigned char *data,
 
   font = stash->fonts[idx];
 
-  // strncpy(font->name, name, sizeof(font->name));
-
+#ifdef __WIN32__
   strncpy_s(font->name, sizeof(font->name), name, sizeof(font->name) - 1);
+#else
+	strncpy(font->name, name, sizeof(font->name));
+#endif
+
   font->name[sizeof(font->name) - 1] = '\0';
 
   // Init hash lookup.

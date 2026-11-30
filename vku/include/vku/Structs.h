@@ -15,6 +15,7 @@
 #include "vku/Allocator.h"
 #include "vku/DescriptorSetAllocator.h"
 #include "vku/Macros.h"
+#include "memory.h"
 
 struct NVGcontext;
 

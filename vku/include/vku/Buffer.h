@@ -2,7 +2,7 @@
 #include "vku/Log.h"
 #include "vku/Macros.h"
 #include "vku/Structs.h"
-
+#include "memory.h"
 namespace vku
 {
 class buffers
