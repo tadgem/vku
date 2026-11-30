@@ -161,7 +161,10 @@ VkExtent2D vku::VkSDL::GetSurfaceExtent(VkState& vk, VkSurfaceCapabilitiesKHR su
 	SDL_DisplayID   id          = SDL_GetPrimaryDisplay();
 	SDL_DisplayMode displayMode = *SDL_GetCurrentDisplayMode(id);
 
-	return VkExtent2D{};
+	return VkExtent2D{
+		.width = static_cast<unsigned int>(displayMode.w),
+		.height = static_cast<unsigned int>(displayMode.h)
+	};
 }
 
 VkExtent2D vku::VkSDL::GetMaxFramebufferResolution(VkState& vk)
