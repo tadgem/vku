@@ -160,10 +160,21 @@ VkExtent2D vku::VkSDL::GetSurfaceExtent(VkState& vk, VkSurfaceCapabilitiesKHR su
 	surface;
 	SDL_DisplayID   id          = SDL_GetPrimaryDisplay();
 	SDL_DisplayMode displayMode = *SDL_GetCurrentDisplayMode(id);
+	int w, h;
+
+	if (m_SdlHandle == nullptr)
+	{
+		w = displayMode.w;
+		h = displayMode.h;
+	}
+	else
+	{
+		SDL_GetWindowSizeInPixels(m_SdlHandle->m_SdlWindow, &w, &h);
+	}
 
 	return VkExtent2D{
-		.width = static_cast<unsigned int>(displayMode.w),
-		.height = static_cast<unsigned int>(displayMode.h)
+		.width = static_cast<unsigned int>(w),
+		.height = static_cast<unsigned int>(h)
 	};
 }
 
