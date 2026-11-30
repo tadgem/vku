@@ -200,14 +200,15 @@ struct ShaderBufferFrameData
 
 struct DescriptorSetBinding
 {
+	struct SetBinding
+	{
+		uint32_t m_Set;
+		uint32_t m_Binding;
+	};
 	union
 	{
 		uint64_t m_Data;
-		struct SetBinding
-		{
-			uint32_t m_Set;
-			uint32_t m_Binding;
-		} m_SetBinding;
+		SetBinding m_SetBinding;
 	};
 	VkDeviceSize m_BindingSize;
 
