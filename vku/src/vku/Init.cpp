@@ -1457,11 +1457,11 @@ void vku::init::Quit(vku::VkState& vk)
 	Mesh::FreeBuiltInMeshes(vk);
 	CleanupNanoVG(vk);
 	CleanupImGui(vk);
+	CleanupVulkan(vk);
 	if (vk.m_Backend)
 	{
 		vk.m_Backend->CleanupWindow(vk);
 	}
-	CleanupVulkan(vk);
 
 	vk.m_LogicalDevice = VK_NULL_HANDLE;
 	vk.m_Instance      = VK_NULL_HANDLE;
