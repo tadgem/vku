@@ -3,8 +3,6 @@ project(vku-sdl)
 
 set(CMAKE_CXX_STANDARD 23)
 
-find_package(Vulkan REQUIRED)
-
 add_library(${PROJECT_NAME} STATIC
         src/VkSDL.cpp
         include/VkSDL.h
