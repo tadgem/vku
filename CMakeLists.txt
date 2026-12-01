@@ -13,8 +13,7 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "Disable ASSIMP dynamic linking")
 option(VKU_RT_SHADER_COMPILATION "Enable Runtime Shader Compilation" TRUE)
 option(VKU_BUILD_EXAMPLES "Build vku examples" ON)
 
-find_package(Vulkan REQUIRED)
-
+add_subdirectory(submodules/vulkan_headers)
 add_subdirectory(submodules/glm)
 add_subdirectory(submodules/assimp)
 add_subdirectory(submodules/sdl)

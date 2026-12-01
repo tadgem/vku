@@ -37,7 +37,6 @@ add_library(${PROJECT_NAME}
 )
 
 set(VKU_INCLUDES
-        ${Vulkan_INCLUDE_DIRS}
         ${GLM_INCLUDES}
         ${SHADERC_INCLUDES}
         ${SHADERC_UTIL_INCLUDES}
@@ -61,7 +60,7 @@ if (MSVC)
     set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,Release>:ProgramDatabase>")
 endif ()
 
-target_link_libraries(${PROJECT_NAME} PUBLIC volk)
+target_link_libraries(${PROJECT_NAME} PUBLIC volk Vulkan-Headers)
 
 if (VKU_RT_SHADER_COMPILATION)
     target_link_libraries(${PROJECT_NAME} PUBLIC shaderc shaderc_util)

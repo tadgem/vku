@@ -25,3 +25,6 @@
 [submodule "submodules/sdl"]
 	path = submodules/sdl
 	url = https://github.com/libsdl-org/SDL.git
+[submodule "submodules/vulkan_headers"]
+	path = submodules/vulkan_headers
+	url = https://github.com/KhronosGroup/Vulkan-Headers.git
