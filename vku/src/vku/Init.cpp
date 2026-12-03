@@ -322,6 +322,9 @@ void vku::init::InitImGui(VkState& vk)
 	}
 	ImGuiIO& io = ImGui::GetIO();
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+
 	auto style                        = ImGui::GetStyle();
 	style.Colors[ImGuiCol_FrameBg].w  = 1.0f;
 	style.Colors[ImGuiCol_WindowBg].w = 1.0f;

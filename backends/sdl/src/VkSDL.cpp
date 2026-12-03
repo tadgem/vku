@@ -94,12 +94,12 @@ void vku::VkSDL::PreFrame(VkState& vk)
 	SDL_Event sdl_event;
 	while (SDL_PollEvent(&sdl_event))
 	{
+		ImGui_ImplSDL3_ProcessEvent(&sdl_event);
 		HandleSDLEvent(vk, sdl_event);
 		if (m_OnEvent)
 		{
 			m_OnEvent(sdl_event);
 		}
-		ImGui_ImplSDL3_ProcessEvent(&sdl_event);
 	}
 	ImGui_ImplVulkan_NewFrame();
 	ImGui_ImplSDL3_NewFrame();
@@ -112,7 +112,7 @@ void vku::VkSDL::PreFrame(VkState& vk)
 
 void vku::VkSDL::PostFrame(VkState& vk)
 {
-	ImGui::EndFrame();
+	ImGui::Render();
 	ImGui::UpdatePlatformWindows();
 	ImGui::RenderPlatformWindowsDefault();
 	submission::SubmitFrame(vk);
