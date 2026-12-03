@@ -8,13 +8,29 @@ namespace vku
 class IAllocator;
 
 template <class T>
+struct STLAllocator;
+
+class IAllocator
+{
+public:
+	virtual void* allocate(size_t size)  = 0;
+	virtual void  deallocate(void* addr) = 0;
+
+	virtual ~IAllocator() {}
+
+	template <typename T>
+	operator STLAllocator<T>() noexcept;
+};
+
+template<class T>
 struct STLAllocator
+
 {
 	typedef T   value_type;
 	IAllocator* _allocator;
 
 	STLAllocator(IAllocator* alloc = nullptr)
-	    : _allocator(alloc) {}  // default ctor not required by C++ Standard Library
+		: _allocator(alloc) {}  // default ctor not required by C++ Standard Library
 
 	// A converting copy constructor:
 	template <class U>
@@ -60,20 +76,11 @@ struct STLAllocator
 	}
 };
 
-class IAllocator
+template <typename T>
+inline IAllocator::operator STLAllocator<T>() noexcept
 {
-public:
-	virtual void* allocate(size_t size)  = 0;
-	virtual void  deallocate(void* addr) = 0;
-
-	virtual ~IAllocator() {}
-
-	template <typename T>
-	operator STLAllocator<T>() noexcept
-	{
-		return STLAllocator<T>(this);
-	}
-};
+	return STLAllocator<T>(this);
+}
 
 class MallocAllocator : public IAllocator
 {
