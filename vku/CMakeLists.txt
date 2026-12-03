@@ -23,11 +23,11 @@ set(VKU_SRCS
         src/vku/Debug.cpp
         src/ThirdParty/spirv_reflect.c
         src/ThirdParty/nanovg.c
-        src/ImGui/imgui_impl_vulkan.cpp
-        src/ImGui/imgui_draw.cpp
-        src/ImGui/imgui_tables.cpp
-        src/ImGui/imgui_widgets.cpp
-        src/ImGui/imgui.cpp
+        ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp
+        ${IMGUI_DIR}/imgui_draw.cpp
+        ${IMGUI_DIR}/imgui_tables.cpp
+        ${IMGUI_DIR}/imgui_widgets.cpp
+        ${IMGUI_DIR}/imgui.cpp
         src/Im3D/im3d.cpp
         src/Im3D/im3d_vku.cpp
 )
@@ -41,7 +41,7 @@ set(VKU_INCLUDES
         ${SHADERC_INCLUDES}
         ${SHADERC_UTIL_INCLUDES}
         ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/ImGui
+        ${IMGUI_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/include/Im3D
         ${CMAKE_CURRENT_SOURCE_DIR}/include/ThirdParty
         CACHE INTERNAL "")

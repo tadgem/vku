@@ -1,7 +1,7 @@
 #include "vku/Submission.h"
 
-#include "ImGui/imgui.h"
-#include "ImGui/imgui_impl_vulkan.h"
+#include "imgui.h"
+#include "backends/imgui_impl_vulkan.h"
 #include "vku/Commands.h"
 #include "vku/Debug.h"
 #include "vku/Init.h"

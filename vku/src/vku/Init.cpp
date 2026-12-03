@@ -265,9 +265,9 @@ void SetImGuiStyle()
 	colors[ImGuiCol_ResizeGripActive]      = ImVec4(0.40f, 0.44f, 0.47f, 1.00f);
 	colors[ImGuiCol_Tab]                   = ImVec4(0.00f, 0.00f, 0.00f, 0.52f);
 	colors[ImGuiCol_TabHovered]            = ImVec4(0.14f, 0.14f, 0.14f, 1.00f);
-	colors[ImGuiCol_TabActive]             = ImVec4(0.20f, 0.20f, 0.20f, 0.36f);
-	colors[ImGuiCol_TabUnfocused]          = ImVec4(0.00f, 0.00f, 0.00f, 0.52f);
-	colors[ImGuiCol_TabUnfocusedActive]    = ImVec4(0.14f, 0.14f, 0.14f, 1.00f);
+	// colors[ImGuiCol_TabActive]             = ImVec4(0.20f, 0.20f, 0.20f, 0.36f);
+	// colors[ImGuiCol_TabUnfocused]          = ImVec4(0.00f, 0.00f, 0.00f, 0.52f);
+	// colors[ImGuiCol_TabUnfocusedActive]    = ImVec4(0.14f, 0.14f, 0.14f, 1.00f);
 	colors[ImGuiCol_DockingPreview]        = ImVec4(0.33f, 0.67f, 0.86f, 1.00f);
 	colors[ImGuiCol_DockingEmptyBg]        = ImVec4(1.00f, 0.00f, 0.00f, 1.00f);
 	colors[ImGuiCol_PlotLines]             = ImVec4(1.00f, 0.00f, 0.00f, 1.00f);
@@ -337,25 +337,26 @@ void vku::init::InitImGui(VkState& vk)
 		vk.m_ImGuiDescriptorPool = vk.m_DescriptorSetAllocator.CreatePool(*vk.m_CPUAllocator, vk.m_LogicalDevice, 4096);
 	}
 
-	ImGui_ImplVulkan_InitInfo init_info = {};
-	init_info.Instance                  = vk.m_Instance;
-	init_info.PhysicalDevice            = vk.m_PhysicalDevice;
-	init_info.Device                    = vk.m_LogicalDevice;
-	init_info.QueueFamily               = vk.m_QueueFamilyIndices.m_QueueFamilies[QueueFamilyType::GraphicsAndCompute];
-	init_info.Queue                     = vk.m_GraphicsQueue;
-	init_info.PipelineCache             = VK_NULL_HANDLE;
-	init_info.DescriptorPool            = vk.m_ImGuiDescriptorPool;
-	init_info.Allocator                 = nullptr;
-	init_info.MinImageCount             = 2;
-	init_info.ImageCount                = 2;
-	init_info.RenderPass                = vk.m_ImGuiRenderPass;
+	ImGui_ImplVulkan_InitInfo init_info 	= {};
+	init_info.Instance                  	= vk.m_Instance;
+	init_info.PhysicalDevice            	= vk.m_PhysicalDevice;
+	init_info.Device                    	= vk.m_LogicalDevice;
+	init_info.QueueFamily               	= vk.m_QueueFamilyIndices.m_QueueFamilies[QueueFamilyType::GraphicsAndCompute];
+	init_info.Queue                     	= vk.m_GraphicsQueue;
+	init_info.PipelineCache             	= VK_NULL_HANDLE;
+	init_info.DescriptorPool            	= vk.m_ImGuiDescriptorPool;
+	init_info.Allocator                 	= nullptr;
+	init_info.MinImageCount             	= 2;
+	init_info.ImageCount                	= 2;
+	init_info.PipelineInfoMain.RenderPass   = vk.m_ImGuiRenderPass;
+	init_info.PipelineInfoMain.Subpass      = 0;
+	init_info.PipelineInfoMain.MSAASamples  = VK_SAMPLE_COUNT_1_BIT;
 	if (vk.m_UseSwapchainMsaa)
 	{
-		init_info.MSAASamples = vk.m_MaxMsaaSamples;
+		init_info.PipelineInfoMain.MSAASamples = vk.m_MaxMsaaSamples;
 	}
 	ImGui_ImplVulkan_Init(&init_info);
 
-	ImGui_ImplVulkan_CreateFontsTexture();
 
 	SetImGuiStyle();
 }

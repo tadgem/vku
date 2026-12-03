@@ -43,7 +43,7 @@ set(GLM_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/submodules/glm CACHE INTERNAL "")
 set(SDL_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/submodules/sdl/include CACHE INTERNAL "")
 set(SHADERC_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/submodules/shaderc/libshaderc/include CACHE INTERNAL "")
 set(SHADERC_UTIL_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/submodules/shaderc/libshaderc_util/include CACHE INTERNAL "")
-
+set(IMGUI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third-party/imgui CACHE INTERNAL "")
 set_target_properties(glm PROPERTIES FOLDER "ThirdParty/glm")
 set_target_properties(SDL3-static PROPERTIES FOLDER "ThirdParty/SDL")
 
