@@ -66,7 +66,7 @@ public:
 
 	static Material Create(VkState& vk, ShaderProgram& shader);
 
-	void AttachBuffer(VkState& vk, uint32_t frameIndex, uint32_t set, uint32_t binding, ShaderBufferFrameData& buffer);
+	void AttachBuffer(VkState& vk, uint32_t set, uint32_t binding, ShaderBufferFrameData& buffer);
 	void CreateBuffer(VkState& vk, uint32_t set, uint32_t binding);
 
 	void UpdateDescriptors(VkState& vk);

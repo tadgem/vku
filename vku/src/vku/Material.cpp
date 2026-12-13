@@ -215,12 +215,11 @@ vku::Material vku::Material::Create(VkState& vk, ShaderProgram& shader)
 }
 
 void vku::Material::AttachBuffer(VkState&               vk,
-                                 uint32_t               frameIndex,
                                  uint32_t               set,
                                  uint32_t               binding,
                                  ShaderBufferFrameData& buffer)
 {
-	VkDeviceSize         size = buffer.m_UniformBuffers[frameIndex]->m_Size;
+	VkDeviceSize         size = buffer.m_UniformBuffers[0]->m_Size;
 	DescriptorSetBinding b(set, binding, size);
 
 	if (m_ShaderBuffers.find(b) == m_ShaderBuffers.end())
