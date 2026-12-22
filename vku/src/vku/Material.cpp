@@ -123,7 +123,7 @@ void vku::Material::UpdateDescriptors(VkState& vk)
 				continue;
 			}
 			VkDescriptorBufferInfo bufferWriteInfo{};
-			bufferWriteInfo.buffer = bufferInfo.m_Buffer.m_UniformBuffers[0]->m_GpuBuffer;
+			bufferWriteInfo.buffer = bufferInfo.m_Buffer.m_UniformBuffers[i]->m_GpuBuffer;
 			bufferWriteInfo.offset = 0;
 			bufferWriteInfo.range  = bufferInfo.m_Binding.m_BindingSize;
 			bufferWriteInfos.push_back(bufferWriteInfo);

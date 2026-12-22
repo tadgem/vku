@@ -407,6 +407,22 @@ void FreeIm3dViewport(VkState& vk, VkuIm3dViewState& viewState)
 	viewState.m_LinesMaterial.Free(vk);
 	viewState.m_PointsMaterial.Free(vk);
 
+	for (auto& material : viewState.m_TrisChunkMaterials)
+	{
+		material->Free(vk);
+	}
+	for (auto& material : viewState.m_PointsChunkMaterials)
+	{
+		material->Free(vk);
+	}
+	for (auto& material : viewState.m_LinesChunkMaterials)
+	{
+		material->Free(vk);
+	}
+	viewState.m_TrisChunkMaterials.clear();
+	viewState.m_PointsChunkMaterials.clear();
+	viewState.m_LinesChunkMaterials.clear();
+
 	viewState.m_TrisPipeline.Free(vk);
 	viewState.m_LinesPipeline.Free(vk);
 	viewState.m_PointsPipeline.Free(vk);
@@ -428,6 +444,28 @@ void FreeIm3d(VkState& vk, VkuIm3dState& state)
 	state.m_LinesProg.Free(vk);
 	state.m_PointsProg.Free(vk);
 	state.m_ScreenQuadBuffer.Free(vk);
+}
+
+static Material& GetIm3dChunkMaterial(VkState&                 vk,
+                                      ShaderProgram&           shader,
+                                      Material&                firstMaterial,
+                                      Vector<Unique<Material>>& extraMaterials,
+                                      uint32_t                 chunkIndex)
+{
+	if (chunkIndex == 0)
+	{
+		return firstMaterial;
+	}
+
+	while (extraMaterials.size() < chunkIndex)
+	{
+		Material material = Material::Create(vk, shader);
+		material.CreateBuffer(vk, 0, 0);
+		material.CreateBuffer(vk, 0, 1);
+		extraMaterials.push_back(std::make_unique<Material>(std::move(material)));
+	}
+
+	return *extraMaterials[chunkIndex - 1];
 }
 
 void DrawIm3d(VkState&          vk,
@@ -456,10 +494,11 @@ void DrawIm3d(VkState&          vk,
 		auto              drawList = &context.getDrawLists()[i];
 		int               primVertexCount;
 
-		ShaderProgram*    shader         = nullptr;
-		Material*         mat            = nullptr;
-		VkPipelineLayout* pipelineLayout = nullptr;
-		VkPipeline*       pipeline       = nullptr;
+		ShaderProgram*            shader         = nullptr;
+		Material*                 mat            = nullptr;
+		Vector<Unique<Material>>* chunkMaterials = nullptr;
+		VkPipelineLayout*         pipelineLayout = nullptr;
+		VkPipeline*               pipeline       = nullptr;
 		switch (drawList->m_primType)
 		{
 			case Im3d::DrawPrimitiveType::DrawPrimitive_Triangles:
@@ -467,6 +506,7 @@ void DrawIm3d(VkState&          vk,
 				pipelineLayout  = &viewState.m_TrisPipeline.m_PipelineLayout;
 				pipeline        = &viewState.m_TrisPipeline.m_Pipeline;
 				mat             = &viewState.m_TrisMaterial;
+				chunkMaterials  = &viewState.m_TrisChunkMaterials;
 				primVertexCount = 3;
 				break;
 			case Im3d::DrawPrimitiveType::DrawPrimitive_Lines:
@@ -474,6 +514,7 @@ void DrawIm3d(VkState&          vk,
 				pipelineLayout  = &viewState.m_LinesPipeline.m_PipelineLayout;
 				pipeline        = &viewState.m_LinesPipeline.m_Pipeline;
 				mat             = &viewState.m_LinesMaterial;
+				chunkMaterials  = &viewState.m_LinesChunkMaterials;
 				primVertexCount = 2;
 				break;
 			case Im3d::DrawPrimitiveType::DrawPrimitive_Points:
@@ -481,6 +522,7 @@ void DrawIm3d(VkState&          vk,
 				pipelineLayout  = &viewState.m_PointsPipeline.m_PipelineLayout;
 				pipeline        = &viewState.m_PointsPipeline.m_Pipeline;
 				mat             = &viewState.m_PointsMaterial;
+				chunkMaterials  = &viewState.m_PointsChunkMaterials;
 				primVertexCount = 1;
 				break;
 			default:
@@ -494,15 +536,18 @@ void DrawIm3d(VkState&          vk,
 
 		int                     remainingPrimCount = drawList->m_vertexCount / primVertexCount;
 		const Im3d::VertexData* vertexData         = drawList->m_vertexData;
+		uint32_t                chunkIndex         = 0;
 
 		while (remainingPrimCount > 0)
 		{
 			int passPrimCount   = remainingPrimCount < kPrimsPerPass ? remainingPrimCount : kPrimsPerPass;
 			int passVertexCount = passPrimCount * primVertexCount;
 
-			// access violation
-			mat->SetBuffer(frameIndex, 0, 0, vertexData, passVertexCount * sizeof(Im3d::VertexData));
-			mat->SetBuffer(frameIndex, 0, 1, camData);
+			Material& chunkMaterial =
+			        GetIm3dChunkMaterial(vk, *shader, *mat, *chunkMaterials, chunkIndex);
+
+			chunkMaterial.SetBuffer(frameIndex, 0, 0, vertexData, passVertexCount * sizeof(Im3d::VertexData));
+			chunkMaterial.SetBuffer(frameIndex, 0, 1, camData);
 
 			VkViewport viewport{};
 			viewport.x        = 0.0f;
@@ -525,13 +570,14 @@ void DrawIm3d(VkState&          vk,
 			                        *pipelineLayout,
 			                        0,
 			                        1,
-			                        &mat->m_DescriptorSets[0].m_Sets[frameIndex],
+			                        &chunkMaterial.m_DescriptorSets[0].m_Sets[frameIndex],
 			                        0,
 			                        nullptr);
 
 			vkCmdDraw(buffer, primVertexCount == 3 ? 3 : 4, passPrimCount, 0, 0);
 			vertexData += passVertexCount;
 			remainingPrimCount -= passPrimCount;
+			++chunkIndex;
 		}
 	}
 	debug::EndDebugMarker(buffer);

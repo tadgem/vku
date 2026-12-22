@@ -28,6 +28,11 @@ struct VkuIm3dViewState
 	VkPipelineData m_TrisPipeline;
 	VkPipelineData m_PointsPipeline;
 	VkPipelineData m_LinesPipeline;
+
+	// Additional materials/buffers for Im3d chunks beyond the first 64 KiB pass.
+	Vector<Unique<Material>> m_TrisChunkMaterials;
+	Vector<Unique<Material>> m_PointsChunkMaterials;
+	Vector<Unique<Material>> m_LinesChunkMaterials;
 };
 
 VkuIm3dState     LoadIm3D(VkState& vk);
