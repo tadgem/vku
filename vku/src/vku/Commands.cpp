@@ -63,11 +63,6 @@ namespace commands
 
 		VK_CHECK(vkBeginCommandBuffer(commandBuffer, &commandBufferBeginInfo))
 
-		nvgBeginFrame(vk.m_NanoVG,
-		              static_cast<float>(vk.m_SwapChainImageExtent.width),
-		              static_cast<float>(vk.m_SwapChainImageExtent.height),
-		              1.0);
-
 		// Callback. nvgEndFrame is expected to be called inside the callback, which
 		// uses m_CurrentFrameIndex to select its per-frame command buffer.
 		graphicsCommandsCallback(commandBuffer, frameIndex);
