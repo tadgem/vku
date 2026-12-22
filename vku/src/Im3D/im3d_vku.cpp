@@ -111,19 +111,19 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 
 	VkPipelineData     points_pipeline = !enableDynamicRendering ?
 	                                             pipelines::CreateRasterPipeline(vk,
-                                                                             state.m_PointsProg,
-                                                                             vertexDescription,
-                                                                             points_raster_state,
-                                                                             renderPass,
-                                                                             vk.m_SwapChainImageExtent) :
+	                                                                             state.m_PointsProg,
+	                                                                             vertexDescription,
+	                                                                             points_raster_state,
+	                                                                             renderPass,
+	                                                                             vk.m_SwapChainImageExtent) :
 
 	                                             pipelines::CreateDynamicRasterPipeline(vk,
-                                                                                    state.m_PointsProg,
-                                                                                    vertexDescription,
-                                                                                    points_raster_state,
-                                                                                    vk.m_SwapChainImageExtent,
-                                                                                    formats.data(),
-                                                                                    formats.size());
+	                                                                                    state.m_PointsProg,
+	                                                                                    vertexDescription,
+	                                                                                    points_raster_state,
+	                                                                                    vk.m_SwapChainImageExtent,
+	                                                                                    formats.data(),
+	                                                                                    formats.size());
 
 	Material           points_material = Material::Create(vk, state.m_PointsProg);
 	points_material.CreateBuffer(vk, 0, 0);
@@ -136,19 +136,19 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	                                      VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST};
 	VkPipelineData     lines_pipeline = !enableDynamicRendering ?
 	                                            pipelines::CreateRasterPipeline(vk,
-                                                                            state.m_LinesProg,
-                                                                            vertexDescription,
-                                                                            lines_raster_state,
-                                                                            renderPass,
-                                                                            vk.m_SwapChainImageExtent) :
+	                                                                            state.m_LinesProg,
+	                                                                            vertexDescription,
+	                                                                            lines_raster_state,
+	                                                                            renderPass,
+	                                                                            vk.m_SwapChainImageExtent) :
 
 	                                            pipelines::CreateDynamicRasterPipeline(vk,
-                                                                                   state.m_LinesProg,
-                                                                                   vertexDescription,
-                                                                                   lines_raster_state,
-                                                                                   vk.m_SwapChainImageExtent,
-                                                                                   formats.data(),
-                                                                                   formats.size());
+	                                                                                   state.m_LinesProg,
+	                                                                                   vertexDescription,
+	                                                                                   lines_raster_state,
+	                                                                                   vk.m_SwapChainImageExtent,
+	                                                                                   formats.data(),
+	                                                                                   formats.size());
 
 	Material           lines_material = Material::Create(vk, state.m_LinesProg);
 	lines_material.CreateBuffer(vk, 0, 0);
@@ -355,19 +355,19 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 
 	VkPipelineData     points_pipeline = !enableDynamicRendering ?
 	                                             pipelines::CreateRasterPipeline(vk,
-                                                                             state.m_PointsProg,
-                                                                             vertexDescription,
-                                                                             points_raster_state,
-                                                                             vk.m_SwapchainImageRenderPass,
-                                                                             vk.m_SwapChainImageExtent) :
+	                                                                             state.m_PointsProg,
+	                                                                             vertexDescription,
+	                                                                             points_raster_state,
+	                                                                             vk.m_SwapchainImageRenderPass,
+	                                                                             vk.m_SwapChainImageExtent) :
 
 	                                             pipelines::CreateDynamicRasterPipeline(vk,
-                                                                                    state.m_PointsProg,
-                                                                                    vertexDescription,
-                                                                                    points_raster_state,
-                                                                                    vk.m_SwapChainImageExtent,
-                                                                                    formats.data(),
-                                                                                    formats.size());
+	                                                                                    state.m_PointsProg,
+	                                                                                    vertexDescription,
+	                                                                                    points_raster_state,
+	                                                                                    vk.m_SwapChainImageExtent,
+	                                                                                    formats.data(),
+	                                                                                    formats.size());
 
 	Material           points_material = Material::Create(vk, state.m_PointsProg);
 	points_material.CreateBuffer(vk, 0, 0);
@@ -380,19 +380,19 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	                                      VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST};
 	VkPipelineData     lines_pipeline = !enableDynamicRendering ?
 	                                            pipelines::CreateRasterPipeline(vk,
-                                                                            state.m_LinesProg,
-                                                                            vertexDescription,
-                                                                            lines_raster_state,
-                                                                            vk.m_SwapchainImageRenderPass,
-                                                                            vk.m_SwapChainImageExtent) :
+	                                                                            state.m_LinesProg,
+	                                                                            vertexDescription,
+	                                                                            lines_raster_state,
+	                                                                            vk.m_SwapchainImageRenderPass,
+	                                                                            vk.m_SwapChainImageExtent) :
 
 	                                            pipelines::CreateDynamicRasterPipeline(vk,
-                                                                                   state.m_LinesProg,
-                                                                                   vertexDescription,
-                                                                                   lines_raster_state,
-                                                                                   vk.m_SwapChainImageExtent,
-                                                                                   formats.data(),
-                                                                                   formats.size());
+	                                                                                   state.m_LinesProg,
+	                                                                                   vertexDescription,
+	                                                                                   lines_raster_state,
+	                                                                                   vk.m_SwapChainImageExtent,
+	                                                                                   formats.data(),
+	                                                                                   formats.size());
 
 	Material           lines_material = Material::Create(vk, state.m_LinesProg);
 	lines_material.CreateBuffer(vk, 0, 0);
@@ -435,13 +435,22 @@ void DrawIm3d(VkState&          vk,
               uint32_t          frameIndex,
               VkuIm3dState&     state,
               VkuIm3dViewState& viewState,
-              glm::mat4         _viewProj,
+              float*            _viewProj,
               uint32_t          width,
               uint32_t          height,
               bool              drawText)
 {
 	auto& context = Im3d::GetContext();
 	debug::BeginDebugMarker(buffer, "Im3D Pass");
+	struct CameraUniformData
+	{
+		glm::mat4 ViewProj;
+		glm::vec2 ViewPort;
+	};
+
+	CameraUniformData camData{{}, {width, height}};
+	memcpy(&camData.ViewProj[0][0], _viewProj, sizeof(glm::mat4));
+
 	for (uint32_t i = 0; i < context.getDrawListCount(); i++)
 	{
 		auto              drawList = &context.getDrawLists()[i];
@@ -485,14 +494,6 @@ void DrawIm3d(VkState&          vk,
 
 		int                     remainingPrimCount = drawList->m_vertexCount / primVertexCount;
 		const Im3d::VertexData* vertexData         = drawList->m_vertexData;
-
-		struct CameraUniformData
-		{
-			glm::mat4 ViewProj;
-			glm::vec2 ViewPort;
-		};
-
-		CameraUniformData camData{_viewProj, {width, height}};
 
 		while (remainingPrimCount > 0)
 		{
@@ -539,7 +540,7 @@ void DrawIm3d(VkState&          vk,
 		return;
 	}
 
-	DrawIm3dTextListsImGui(vk.m_SwapChainImageExtent.width, vk.m_SwapChainImageExtent.height, _viewProj);
+	DrawIm3dTextListsImGui(vk.m_SwapChainImageExtent.width, vk.m_SwapChainImageExtent.height, camData.ViewProj);
 }
 
 void DrawIm3dTextListsImGui(uint32_t width, uint32_t height, glm::mat4 _viewProj)

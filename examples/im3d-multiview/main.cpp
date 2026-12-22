@@ -78,24 +78,24 @@ ViewData         CreateView(VkState& vk, VkuIm3dState im3dState, ShaderProgram g
 	lightPassMat.SetColourAttachment(vk, String("colourBufferSampler", *vk.m_CPUAllocator), gbuffer, 0);
 
 	// create gbuffer pipeline
-	auto           vertexDescription        = VertexDataPosNormalUv::GetVertexDescription(*vk.m_CPUAllocator);
-	VkPipelineData gbufferPipeline          = vku::pipelines::CreateRasterPipeline(vk,
-                                                                          gbufferProg,
-                                                                          vertexDescription,
-                                                                          defaults::DefaultRasterState,
-                                                                          gbuffer.m_RenderPassInfo.m_RenderPass,
-                                                                          vk.m_SwapChainImageExtent,
-                                                                          3);
+	auto           vertexDescription = VertexDataPosNormalUv::GetVertexDescription(*vk.m_CPUAllocator);
+	VkPipelineData gbufferPipeline   = vku::pipelines::CreateRasterPipeline(vk,
+	                                                                        gbufferProg,
+	                                                                        vertexDescription,
+	                                                                        defaults::DefaultRasterState,
+	                                                                        gbuffer.m_RenderPassInfo.m_RenderPass,
+	                                                                        vk.m_SwapChainImageExtent,
+	                                                                        3);
 
 	// create present graphics pipeline
 	// Pipeline stage?
 	auto           presentVertexDescription = VertexDataPosUv::GetVertexDescription(*vk.m_CPUAllocator);
-	VkPipelineData pipeline                 = vku::pipelines::CreateRasterPipeline(vk,
-                                                                   lightPassProg,
-                                                                   presentVertexDescription,
-                                                                   defaults::CullNoneRasterState,
-                                                                   finalImage.m_RenderPassInfo.m_RenderPass,
-                                                                   vk.m_SwapChainImageExtent);
+	VkPipelineData pipeline = vku::pipelines::CreateRasterPipeline(vk,
+	                                                               lightPassProg,
+	                                                               presentVertexDescription,
+	                                                               defaults::CullNoneRasterState,
+	                                                               finalImage.m_RenderPassInfo.m_RenderPass,
+	                                                               vk.m_SwapChainImageExtent);
 
 	Vector<VkAttachmentDescription> im3dColourAttachments(*vk.m_CPUAllocator);
 	VkAttachmentDescription         im3dColourDesc{};
@@ -129,7 +129,7 @@ ViewData         CreateView(VkState& vk, VkuIm3dState im3dState, ShaderProgram g
 	                                im3dDepthDesc,
 	                                VK_ATTACHMENT_LOAD_OP_LOAD);
 
-	auto           im3dViewState = AddIm3dForViewport(vk, im3dState, im3dRenderPass, false);
+	auto                  im3dViewState = AddIm3dForViewport(vk, im3dState, im3dRenderPass, false);
 
 	Vector<VkFramebuffer> im3dFramebuffers(*vk.m_CPUAllocator);
 	for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
@@ -144,14 +144,14 @@ ViewData         CreateView(VkState& vk, VkuIm3dState im3dState, ShaderProgram g
 
 	auto deferredIm3dViewState = AddIm3dForDeferredLightPass(vk, im3dState, VK_FORMAT_R16G16B16A16_SFLOAT);
 
-	static StaticVector<VertexDataPosUv> screenQuadVerts   = {{{-1.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
-	                                                          {{1.0f, -1.0f, 0.0f}, {1.0, 0.0f}},
-	                                                          {{1.0f, 1.0f, 0.0f}, {1.0, 1.0}},
-	                                                          {{-1.0f, 1.0f, 0.0f}, {0.0f, 1.0}}};
+	static Vector<VertexDataPosUv> screenQuadVerts   = {{{-1.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
+	                                                    {{1.0f, -1.0f, 0.0f}, {1.0, 0.0f}},
+	                                                    {{1.0f, 1.0f, 0.0f}, {1.0, 1.0}},
+	                                                    {{-1.0f, 1.0f, 0.0f}, {0.0f, 1.0}}};
 
-	static StaticVector<uint32_t>        screenQuadIndices = {0, 1, 2, 2, 3, 0};
+	static Vector<uint32_t>        screenQuadIndices = {0, 1, 2, 2, 3, 0};
 
-	Buffer                               vertexBuffer =
+	Buffer                         vertexBuffer =
 	        buffers::CreateVertexBuffer<VertexDataPosUv>(vk, screenQuadVerts.data(), screenQuadVerts.size());
 	Buffer indexBuffer = buffers::CreateIndexBuffer(vk, screenQuadIndices.data(), screenQuadIndices.size());
 
@@ -214,9 +214,9 @@ void UpdateViewData(VkState& vk, ViewData* view, DeferredLightData& lightData)
 	{
 		view->m_Camera.Proj =
 		        glm::perspective(glm::radians(45.0f),
-		                         (float) view->m_CurrentResolution.width / (float) view->m_CurrentResolution.height,
-		                         0.1f,
-		                         10000.0f);
+				                 (float) view->m_CurrentResolution.width / (float) view->m_CurrentResolution.height,
+				                 0.1f,
+				                 10000.0f);
 		view->m_Camera.Proj[1][1] *= -1;
 	}
 
@@ -230,10 +230,10 @@ void RecordCommandBuffersV2(VkState&           vk,
                             VkuIm3dState&      im3dState,
                             DeferredLightData& lightData)
 {
-	static StaticVector<VertexDataPosUv> originalScreenQuadData = {{{-1.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
-	                                                               {{1.0f, -1.0f, 0.0f}, {1.0, 0.0f}},
-	                                                               {{1.0f, 1.0f, 0.0f}, {1.0, 1.0}},
-	                                                               {{-1.0f, 1.0f, 0.0f}, {0.0f, 1.0}}};
+	static Vector<VertexDataPosUv> originalScreenQuadData = {{{-1.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
+	                                                         {{1.0f, -1.0f, 0.0f}, {1.0, 0.0f}},
+	                                                         {{1.0f, 1.0f, 0.0f}, {1.0, 1.0}},
+	                                                         {{-1.0f, 1.0f, 0.0f}, {0.0f, 1.0}}};
 	vku::commands::RecordGraphicsCommands(
 	        vk,
 	        [&](VkCommandBuffer& commandBuffer, uint32_t frameIndex)
@@ -267,7 +267,7 @@ void RecordCommandBuffersV2(VkState&           vk,
 			        VkRect2D scissor{};
 			        scissor.offset = {0, 0};
 			        scissor.extent = VkExtent2D{static_cast<uint32_t>(vk.m_SwapChainImageExtent.width),
-			                                    static_cast<uint32_t>(vk.m_SwapChainImageExtent.height)};
+					                            static_cast<uint32_t>(vk.m_SwapChainImageExtent.height)};
 			        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 			        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
@@ -298,10 +298,10 @@ void RecordCommandBuffersV2(VkState&           vk,
 				        newScreenQuadData.push_back({{-1.0f, 1.0f, 0.0f}, {0.0f, h}});
 
 				        vkCmdUpdateBuffer(commandBuffer,
-				                          view->m_ViewQuad.m_VertexBuffer.m_GpuBuffer,
-				                          0,
-				                          4 * sizeof(VertexDataPosUv),
-				                          &newScreenQuadData[0]);
+						                  view->m_ViewQuad.m_VertexBuffer.m_GpuBuffer,
+						                  0,
+						                  4 * sizeof(VertexDataPosUv),
+						                  &newScreenQuadData[0]);
 			        }
 
 			        {
@@ -336,16 +336,16 @@ void RecordCommandBuffersV2(VkState&           vk,
 				        VkRect2D scissor{};
 				        scissor.offset = {0, 0};
 				        scissor.extent = VkExtent2D{static_cast<uint32_t>(viewExtent.width),
-				                                    static_cast<uint32_t>(viewExtent.height)};
+						                            static_cast<uint32_t>(viewExtent.height)};
 
 				        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 				        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 				        vkCmdPushConstants(commandBuffer,
-				                           view->m_GBufferPipeline.m_PipelineLayout,
-				                           VK_SHADER_STAGE_VERTEX_BIT,
-				                           0,
-				                           sizeof(PCViewData),
-				                           &pcData);
+						                   view->m_GBufferPipeline.m_PipelineLayout,
+						                   VK_SHADER_STAGE_VERTEX_BIT,
+						                   0,
+						                   sizeof(PCViewData),
+						                   &pcData);
 
 				        for (int i = 0; i < model.m_RenderItems.size(); i++)
 				        {
@@ -401,30 +401,30 @@ void RecordCommandBuffersV2(VkState&           vk,
 			        VkRect2D scissor{};
 			        scissor.offset = {0, 0};
 			        scissor.extent = VkExtent2D{static_cast<uint32_t>(viewExtent.width),
-			                                    static_cast<uint32_t>(viewExtent.height)};
+					                            static_cast<uint32_t>(viewExtent.height)};
 
 			        // issue with lighting pass is that uvs are just 0,0 -> 1,1
 			        // meaning the entire buffer will be resampled
 			        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 			        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 			        vkCmdPushConstants(commandBuffer,
-			                           view->m_LightPassPipeline.m_PipelineLayout,
-			                           VK_SHADER_STAGE_FRAGMENT_BIT,
-			                           0,
-			                           sizeof(PCViewData),
-			                           &pcData);
+					                   view->m_LightPassPipeline.m_PipelineLayout,
+					                   VK_SHADER_STAGE_FRAGMENT_BIT,
+					                   0,
+					                   sizeof(PCViewData),
+					                   &pcData);
 			        VkDeviceSize sizes[] = {0};
 			        vkCmdBindVertexBuffers(commandBuffer, 0, 1, &view->m_ViewQuad.m_VertexBuffer.m_GpuBuffer, sizes);
 			        vkCmdBindIndexBuffer(
 			                commandBuffer, view->m_ViewQuad.m_IndexBuffer.m_GpuBuffer, 0, VK_INDEX_TYPE_UINT32);
 			        vkCmdBindDescriptorSets(commandBuffer,
-			                                VK_PIPELINE_BIND_POINT_GRAPHICS,
-			                                view->m_LightPassPipeline.m_PipelineLayout,
-			                                0,
-			                                1,
-			                                &view->m_LightPassMaterial.m_DescriptorSets[0].m_Sets[frameIndex],
-			                                0,
-			                                nullptr);
+					                        VK_PIPELINE_BIND_POINT_GRAPHICS,
+					                        view->m_LightPassPipeline.m_PipelineLayout,
+					                        0,
+					                        1,
+					                        &view->m_LightPassMaterial.m_DescriptorSets[0].m_Sets[frameIndex],
+					                        0,
+					                        nullptr);
 			        vkCmdDrawIndexed(commandBuffer, view->m_ViewQuad.m_IndexCount, 1, 0, 0, 0);
 
 			        vkCmdEndRenderPass(commandBuffer);
@@ -441,8 +441,8 @@ void RecordCommandBuffersV2(VkState&           vk,
 
 				        vkCmdBeginRenderPass(commandBuffer, &im3dRenderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
 				        vkCmdBindPipeline(commandBuffer,
-				                          VK_PIPELINE_BIND_POINT_GRAPHICS,
-				                          view->m_Im3dState.m_TrisPipeline.m_Pipeline);
+						                  VK_PIPELINE_BIND_POINT_GRAPHICS,
+						                  view->m_Im3dState.m_TrisPipeline.m_Pipeline);
 				        VkViewport viewport{};
 				        viewport.x        = 0.0f;
 				        viewport.y        = 0.0f;
@@ -454,19 +454,19 @@ void RecordCommandBuffersV2(VkState&           vk,
 				        VkRect2D scissor{};
 				        scissor.offset = {0, 0};
 				        scissor.extent = VkExtent2D{static_cast<uint32_t>(viewExtent.width),
-				                                    static_cast<uint32_t>(viewExtent.height)};
+						                            static_cast<uint32_t>(viewExtent.height)};
 
 				        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 				        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
-
+				        glm::mat4 viewProj = view->m_Camera.Proj * view->m_Camera.View;
 				        DrawIm3d(vk,
-				                 commandBuffer,
-				                 frameIndex,
-				                 im3dState,
-				                 view->m_Im3dState,
-				                 view->m_Camera.Proj * view->m_Camera.View,
-				                 viewExtent.width,
-				                 viewExtent.height);
+						         commandBuffer,
+						         frameIndex,
+						         im3dState,
+						         view->m_Im3dState,
+						         &viewProj[0][0],
+						         viewExtent.width,
+						         viewExtent.height);
 				        vkCmdEndRenderPass(commandBuffer);
 			        }
 		        }
@@ -648,7 +648,7 @@ int main()
 
 	// create vertex and index buffer
 	// allocate materials instead of raw buffers etc.
-	RenderModel m = CreateRenderModelGbuffer(vk, "assets/sponza/sponza.gltf", gbufferProg);
+	RenderModel m = CreateRenderModelGbuffer(vk, "assets/sponza/Sponza.gltf", gbufferProg);
 
 	while (vk.m_Backend->ShouldRun(vk))
 	{

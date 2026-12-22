@@ -15,7 +15,7 @@
 #include "glm/gtc/quaternion.hpp"
 #include "volk.h"
 
-void vku_internal_printf(const char* fmt, ...)
+inline void vku_internal_printf(const char* fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
@@ -373,10 +373,10 @@ void LoadModelAssimp(vku::VkState& vk, Model& model, const char* path, bool with
 {
 	Assimp::Importer importer;
 	const aiScene*   scene = importer.ReadFile(path,
-                                             aiProcess_Triangulate | aiProcess_CalcTangentSpace |
-                                                     aiProcess_OptimizeMeshes | aiProcess_GenSmoothNormals |
-                                                     aiProcess_OptimizeGraph | aiProcess_FixInfacingNormals |
-                                                     aiProcess_FindInvalidData | aiProcess_GenBoundingBoxes);
+	                                           aiProcess_Triangulate | aiProcess_CalcTangentSpace |
+	                                                   aiProcess_OptimizeMeshes | aiProcess_GenSmoothNormals |
+	                                                   aiProcess_OptimizeGraph | aiProcess_FixInfacingNormals |
+	                                                   aiProcess_FindInvalidData | aiProcess_GenBoundingBoxes);
 	//
 	if (scene == nullptr)
 	{
