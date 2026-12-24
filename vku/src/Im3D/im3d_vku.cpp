@@ -37,7 +37,7 @@ VkuIm3dState LoadIm3D(VkState& vk)
 	Vector<unsigned char> tris_frag_bin =
 	        ToVector(*vk.m_CPUAllocator, &im3d_tris_frag_spv_bin[0], (uint32_t) im3d_tris_frag_spv_bin_SIZE);
 	ShaderStage           tris_frag = ShaderStage::CreateFromBinary(vk, tris_frag_bin, "Im3dTrisFrag");
-	ShaderProgram         tris_prog = ShaderProgram::CreateGraphics(vk, tris_vert, tris_frag);
+	ShaderProgram         tris_prog = ShaderProgram::CreateGraphics(vk, std::move(tris_vert), std::move(tris_frag));
 
 	Vector<unsigned char> lines_vert_bin =
 	        ToVector(*vk.m_CPUAllocator, &im3d_lines_vert_spv_bin[0], (uint32_t) im3d_lines_vert_spv_bin_SIZE);
@@ -45,7 +45,7 @@ VkuIm3dState LoadIm3D(VkState& vk)
 	Vector<unsigned char> lines_frag_bin =
 	        ToVector(*vk.m_CPUAllocator, &im3d_lines_frag_spv_bin[0], (uint32_t) im3d_lines_frag_spv_bin_SIZE);
 	ShaderStage           lines_frag = ShaderStage::CreateFromBinary(vk, lines_frag_bin, "Im3dLinesFrag");
-	ShaderProgram         lines_prog = ShaderProgram::CreateGraphics(vk, lines_vert, lines_frag);
+	ShaderProgram         lines_prog = ShaderProgram::CreateGraphics(vk, std::move(lines_vert), std::move(lines_frag));
 
 	Vector<unsigned char> points_vert_bin =
 	        ToVector(*vk.m_CPUAllocator, &im3d_points_vert_spv_bin[0], (uint32_t) im3d_points_vert_spv_bin_SIZE);
@@ -53,7 +53,7 @@ VkuIm3dState LoadIm3D(VkState& vk)
 	Vector<unsigned char> points_frag_bin =
 	        ToVector(*vk.m_CPUAllocator, &im3d_points_frag_spv_bin[0], (uint32_t) im3d_points_frag_spv_bin_SIZE);
 	ShaderStage            points_frag = ShaderStage::CreateFromBinary(vk, points_frag_bin, "Im3dPointsFrag");
-	ShaderProgram          points_prog = ShaderProgram::CreateGraphics(vk, points_vert, points_frag);
+	ShaderProgram          points_prog = ShaderProgram::CreateGraphics(vk, std::move(points_vert), std::move(points_frag));
 
 	Vector<VertexDataPos4> vertexData(*vk.m_CPUAllocator);
 	vertexData.push_back(VertexDataPos4{{-1.0f, -1.0f, 0.0f, 1.0f}});
@@ -63,7 +63,12 @@ VkuIm3dState LoadIm3D(VkState& vk)
 
 	Buffer vertexBuffer = buffers::CreateVertexBuffer<VertexDataPos4>(vk, vertexData);
 
-	return {tris_prog, points_prog, lines_prog, vertexBuffer};
+	VkuIm3dState state;
+	state.m_TriProg         = std::move(tris_prog);
+	state.m_PointsProg      = std::move(points_prog);
+	state.m_LinesProg       = std::move(lines_prog);
+	state.m_ScreenQuadBuffer = std::move(vertexBuffer);
+	return state;
 }
 
 VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
@@ -154,15 +159,14 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material,
-	        points_material,
-	        lines_material,
-	        tris_pipeline,
-	        points_pipeline,
-	        lines_pipeline,
-	        {},
-	        {},
-	        {}};
+	VkuIm3dViewState viewState;
+	viewState.m_TrisMaterial   = std::move(tris_material);
+	viewState.m_PointsMaterial = std::move(points_material);
+	viewState.m_LinesMaterial  = std::move(lines_material);
+	viewState.m_TrisPipeline   = std::move(tris_pipeline);
+	viewState.m_PointsPipeline = std::move(points_pipeline);
+	viewState.m_LinesPipeline  = std::move(lines_pipeline);
+	return viewState;
 }
 
 VkuIm3dViewState AddIm3dForGBuffer(VkState& vk, VkuIm3dState& state)
@@ -216,15 +220,14 @@ VkuIm3dViewState AddIm3dForGBuffer(VkState& vk, VkuIm3dState& state)
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material,
-	        points_material,
-	        lines_material,
-	        tris_pipeline,
-	        points_pipeline,
-	        lines_pipeline,
-	        {},
-	        {},
-	        {}};
+	VkuIm3dViewState viewState;
+	viewState.m_TrisMaterial   = std::move(tris_material);
+	viewState.m_PointsMaterial = std::move(points_material);
+	viewState.m_LinesMaterial  = std::move(lines_material);
+	viewState.m_TrisPipeline   = std::move(tris_pipeline);
+	viewState.m_PointsPipeline = std::move(points_pipeline);
+	viewState.m_LinesPipeline  = std::move(lines_pipeline);
+	return viewState;
 }
 
 VkuIm3dViewState AddIm3dForDeferredLightPass(VkState& vk, VkuIm3dState& state, VkFormat format)
@@ -278,15 +281,14 @@ VkuIm3dViewState AddIm3dForDeferredLightPass(VkState& vk, VkuIm3dState& state, V
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material,
-	        points_material,
-	        lines_material,
-	        tris_pipeline,
-	        points_pipeline,
-	        lines_pipeline,
-	        {},
-	        {},
-	        {}};
+	VkuIm3dViewState viewState;
+	viewState.m_TrisMaterial   = std::move(tris_material);
+	viewState.m_PointsMaterial = std::move(points_material);
+	viewState.m_LinesMaterial  = std::move(lines_material);
+	viewState.m_TrisPipeline   = std::move(tris_pipeline);
+	viewState.m_PointsPipeline = std::move(points_pipeline);
+	viewState.m_LinesPipeline  = std::move(lines_pipeline);
+	return viewState;
 }
 
 VkuIm3dViewState AddIm3dForGBufferRenderPass(VkState& vk, VkuIm3dState& state, VkRenderPass gbufferRenderPass)
@@ -335,15 +337,14 @@ VkuIm3dViewState AddIm3dForGBufferRenderPass(VkState& vk, VkuIm3dState& state, V
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material,
-	        points_material,
-	        lines_material,
-	        tris_pipeline,
-	        points_pipeline,
-	        lines_pipeline,
-	        {},
-	        {},
-	        {}};
+	VkuIm3dViewState viewState;
+	viewState.m_TrisMaterial   = std::move(tris_material);
+	viewState.m_PointsMaterial = std::move(points_material);
+	viewState.m_LinesMaterial  = std::move(lines_material);
+	viewState.m_TrisPipeline   = std::move(tris_pipeline);
+	viewState.m_PointsPipeline = std::move(points_pipeline);
+	viewState.m_LinesPipeline  = std::move(lines_pipeline);
+	return viewState;
 }
 
 VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool enableDynamicRendering)
@@ -430,42 +431,20 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material,
-	        points_material,
-	        lines_material,
-	        tris_pipeline,
-	        points_pipeline,
-	        lines_pipeline,
-	        {},
-	        {},
-	        {}};
+	VkuIm3dViewState viewState;
+	viewState.m_TrisMaterial   = std::move(tris_material);
+	viewState.m_PointsMaterial = std::move(points_material);
+	viewState.m_LinesMaterial  = std::move(lines_material);
+	viewState.m_TrisPipeline   = std::move(tris_pipeline);
+	viewState.m_PointsPipeline = std::move(points_pipeline);
+	viewState.m_LinesPipeline  = std::move(lines_pipeline);
+	return viewState;
 }
 
 void FreeIm3dViewport(VkState& vk, VkuIm3dViewState& viewState)
 {
-	viewState.m_TrisMaterial.Free(vk);
-	viewState.m_LinesMaterial.Free(vk);
-	viewState.m_PointsMaterial.Free(vk);
-
-	for (auto& material : viewState.m_TrisChunkMaterials)
-	{
-		material->Free(vk);
-	}
-	for (auto& material : viewState.m_PointsChunkMaterials)
-	{
-		material->Free(vk);
-	}
-	for (auto& material : viewState.m_LinesChunkMaterials)
-	{
-		material->Free(vk);
-	}
-	viewState.m_TrisChunkMaterials.clear();
-	viewState.m_PointsChunkMaterials.clear();
-	viewState.m_LinesChunkMaterials.clear();
-
-	viewState.m_TrisPipeline.Free(vk);
-	viewState.m_LinesPipeline.Free(vk);
-	viewState.m_PointsPipeline.Free(vk);
+	(void) vk;
+	viewState = VkuIm3dViewState{};
 }
 
 Im3d::Mat4 ToIm3D(const glm::mat4& _m)
@@ -480,10 +459,8 @@ Im3d::Mat4 ToIm3D(const glm::mat4& _m)
 
 void FreeIm3d(VkState& vk, VkuIm3dState& state)
 {
-	state.m_TriProg.Free(vk);
-	state.m_LinesProg.Free(vk);
-	state.m_PointsProg.Free(vk);
-	state.m_ScreenQuadBuffer.Free(vk);
+	(void) vk;
+	state = VkuIm3dState{};
 }
 
 static Material& GetIm3dChunkMaterial(VkState&                 vk,

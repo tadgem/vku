@@ -54,6 +54,7 @@ public:
 		Array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> m_Sets;
 	};
 
+	VkState*                                               m_Owner = nullptr;
 	String                                                 m_ShaderName;
 	Vector<FrameDescriptorSets>                            m_DescriptorSets;
 	Vector<PushConstantBlock>                              m_PushConstants;
@@ -63,6 +64,11 @@ public:
 
 	Material(IAllocator& alloc);
 	Material() = default;
+	Material(const Material&)            = delete;
+	Material& operator=(const Material&) = delete;
+	Material(Material&& other) noexcept;
+	Material& operator=(Material&& other) noexcept;
+	~Material();
 
 	static Material Create(VkState& vk, ShaderProgram& shader);
 
@@ -74,6 +80,7 @@ public:
 	template <typename _Ty>
 	bool SetBuffer(uint32_t frameIndex, uint32_t set, uint32_t binding, const _Ty& value)
 	{
+		VKU_ASSERT(m_Owner != nullptr, "Cannot use a moved-from Material");
 		static constexpr size_t _type_size = sizeof(_Ty);
 		DescriptorSetBinding    sb(set, binding, _type_size);
 
@@ -94,6 +101,7 @@ public:
 	template <typename _Ty>
 	bool SetBuffer(uint32_t frameIndex, uint32_t set, uint32_t binding, _Ty* start, uint32_t count)
 	{
+		VKU_ASSERT(m_Owner != nullptr, "Cannot use a moved-from Material");
 		static constexpr size_t _type_size = sizeof(_Ty);
 		DescriptorSetBinding    sb(set, binding, _type_size);
 
@@ -121,6 +129,7 @@ public:
 	                           uint32_t   innerElementOffset = 0)
 	{
 		// size of each element
+		VKU_ASSERT(m_Owner != nullptr, "Cannot use a moved-from Material");
 		static constexpr size_t _type_size = sizeof(_Ty);
 		DescriptorSetBinding    sb(set, binding, _type_size);
 
@@ -148,6 +157,7 @@ public:
 	bool SetDepthAttachment(VkState& vk, const String& name, Framebuffer& framebuffer);
 	bool SetDepthAttachment(VkState& vk, const char* name, Framebuffer& framebuffer);
 
+	void Reset();
 	void Free(VkState& vk);
 };
 

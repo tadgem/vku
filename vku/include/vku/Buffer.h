@@ -72,7 +72,6 @@ public:
 
 		CopyBuffer(vk, stagingBuffer.m_GpuBuffer, vb.m_GpuBuffer, bufferSize);
 
-		stagingBuffer.Free(vk);
 		return vb;
 	}
 

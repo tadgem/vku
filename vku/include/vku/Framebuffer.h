@@ -15,13 +15,7 @@ public:
 
 	Attachment(VkState& vk) : m_AttachmentSwapchainImages(STLAllocator<Texture>(*vk.m_CPUAllocator)) {}
 
-	void Free(VkState& vk)
-	{
-		for (auto& t : m_AttachmentSwapchainImages)
-		{
-			t.Free(vk);
-		}
-	}
+	void Release() { m_AttachmentSwapchainImages.clear(); }
 
 	static Attachment CreateColourAttachment(VkState&                 vk,
 	                                         VkExtent2D               resolution,
@@ -93,6 +87,7 @@ public:
 class Framebuffer
 {
 public:
+	VkState*             m_Owner = nullptr;
 	Vector<Attachment>   m_ColourAttachments;
 	Vector<Attachment>   m_DepthAttachments;
 	Vector<Attachment>   m_ResolveAttachments;
@@ -102,7 +97,7 @@ public:
 
 	Vector<VkClearValue> m_ClearValues;
 	VkAttachmentLoadOp   m_AttachmentLoadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	VkExtent2D           m_Resolution;
+	VkExtent2D           m_Resolution{};
 
 	Framebuffer(IAllocator& alloc)
 	    : m_ColourAttachments(alloc)
@@ -111,6 +106,11 @@ public:
 	    , m_RenderPassInfo(alloc)
 	    , m_ClearValues(alloc)
 	{}
+	Framebuffer(const Framebuffer&)            = delete;
+	Framebuffer& operator=(const Framebuffer&) = delete;
+	Framebuffer(Framebuffer&& other) noexcept;
+	Framebuffer& operator=(Framebuffer&& other) noexcept;
+	~Framebuffer();
 
 	void AddColourAttachment(VkState&                 vk,
 	                         VkExtent2D               resolution,
@@ -122,6 +122,7 @@ public:
 	                         VkFilter                 samplerFilter      = VK_FILTER_LINEAR,
 	                         VkSamplerAddressMode     samplerAddressMode = VK_SAMPLER_ADDRESS_MODE_REPEAT)
 	{
+		m_Owner = &vk;
 		m_ColourAttachments.push_back(Attachment::CreateColourAttachment(vk,
 		                                                                 resolution,
 		                                                                 numMips,
@@ -172,6 +173,7 @@ public:
 	                        VkFilter                 samplerFilter      = VK_FILTER_LINEAR,
 	                        VkSamplerAddressMode     samplerAddressMode = VK_SAMPLER_ADDRESS_MODE_REPEAT)
 	{
+		m_Owner = &vk;
 		m_DepthAttachments.push_back(Attachment::CreateDepthAttachment(vk,
 		                                                               resolution,
 		                                                               numMips,
@@ -218,6 +220,7 @@ public:
 	                          VkFilter                 samplerFilter      = VK_FILTER_LINEAR,
 	                          VkSamplerAddressMode     samplerAddressMode = VK_SAMPLER_ADDRESS_MODE_REPEAT)
 	{
+		m_Owner = &vk;
 		m_ResolveAttachments.push_back(Attachment::CreateColourAttachment(vk,
 		                                                                  resolution,
 		                                                                  numMips,
@@ -266,6 +269,7 @@ public:
 	void Build(VkState& vk);
 	void BeginDynamicRendering(VkState& vk, VkCommandBuffer& cmd, uint32_t frameIndex);
 
+	void Reset();
 	void Free(VkState& vk);
 
 private:

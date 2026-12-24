@@ -21,22 +21,36 @@ struct VkuIm3dState
 	ShaderProgram m_LinesProg;
 	// also ss quad mesh
 	Buffer        m_ScreenQuadBuffer;
+
+	VkuIm3dState()                                   = default;
+	VkuIm3dState(const VkuIm3dState&)                = delete;
+	VkuIm3dState& operator=(const VkuIm3dState&)     = delete;
+	VkuIm3dState(VkuIm3dState&&) noexcept            = default;
+	VkuIm3dState& operator=(VkuIm3dState&&) noexcept = default;
+	~VkuIm3dState()                                  = default;
 };
 
 struct VkuIm3dViewState
 {
-	Material       m_TrisMaterial;
-	Material       m_PointsMaterial;
-	Material       m_LinesMaterial;
+	Material                 m_TrisMaterial;
+	Material                 m_PointsMaterial;
+	Material                 m_LinesMaterial;
 
-	VkPipelineData m_TrisPipeline;
-	VkPipelineData m_PointsPipeline;
-	VkPipelineData m_LinesPipeline;
+	VkPipelineData           m_TrisPipeline;
+	VkPipelineData           m_PointsPipeline;
+	VkPipelineData           m_LinesPipeline;
 
 	// Additional materials/buffers for Im3d chunks beyond the first 64 KiB pass.
 	Vector<Unique<Material>> m_TrisChunkMaterials;
 	Vector<Unique<Material>> m_PointsChunkMaterials;
 	Vector<Unique<Material>> m_LinesChunkMaterials;
+
+	VkuIm3dViewState()                                       = default;
+	VkuIm3dViewState(const VkuIm3dViewState&)                = delete;
+	VkuIm3dViewState& operator=(const VkuIm3dViewState&)     = delete;
+	VkuIm3dViewState(VkuIm3dViewState&&) noexcept            = default;
+	VkuIm3dViewState& operator=(VkuIm3dViewState&&) noexcept = default;
+	~VkuIm3dViewState()                                      = default;
 };
 
 VkuIm3dState     LoadIm3D(VkState& vk);

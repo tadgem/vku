@@ -19,20 +19,22 @@ void                                           vku::Mesh::InitBuiltInMeshes(vku:
 	Buffer indexBuffer =
 	        buffers::CreateIndexBuffer(vk, g_ScreenSpaceQuadIndexData.data(), g_ScreenSpaceQuadIndexData.size());
 
-	g_ScreenSpaceQuad = new Mesh{vertexBuffer, indexBuffer, 6};
+	g_ScreenSpaceQuad = new Mesh{std::move(vertexBuffer), std::move(indexBuffer), 6};
 }
 
 void vku::Mesh::FreeBuiltInMeshes(vku::VkState& vk)
 {
-	g_ScreenSpaceQuad->Free(vk);
+	(void) vk;
 	delete g_ScreenSpaceQuad;
 	g_ScreenSpaceQuad = nullptr;
 }
 
 void vku::Mesh::Free(VkState& vk)
 {
-	m_VertexBuffer.Free(vk);
-	m_IndexBuffer.Free(vk);
+	(void) vk;
+	VKU_ASSERT(m_VertexBuffer.m_Owner == &vk, "Mesh freed with wrong or moved-from VkState");
+	m_VertexBuffer.Reset();
+	m_IndexBuffer.Reset();
 }
 
 #define GET_VERTEX_DESCRIPTION_IMPL                                                                                    \

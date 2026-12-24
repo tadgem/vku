@@ -101,24 +101,120 @@ ShaderStage::ShaderStage(IAllocator& alloc)
     : m_Name(alloc), m_StageBinary(alloc), m_PushConstants(alloc), m_LayoutDatas(alloc)
 {}
 
-void ShaderStage::Free(VkState& vk)
+vku::ShaderStage::ShaderStage(ShaderStage&& other) noexcept
+    : m_Owner(other.m_Owner)
+    , m_Name(std::move(other.m_Name))
+    , m_StageBinary(std::move(other.m_StageBinary))
+    , m_Module(other.m_Module)
+    , m_Type(other.m_Type)
+    , m_PushConstants(std::move(other.m_PushConstants))
+    , m_LayoutDatas(std::move(other.m_LayoutDatas))
 {
+	other.m_Owner   = nullptr;
+	other.m_Module  = VK_NULL_HANDLE;
+}
+
+vku::ShaderStage& vku::ShaderStage::operator=(ShaderStage&& other) noexcept
+{
+	if (this != &other)
+	{
+		Reset();
+		m_Owner         = other.m_Owner;
+		m_Name          = std::move(other.m_Name);
+		m_StageBinary   = std::move(other.m_StageBinary);
+		m_Module        = other.m_Module;
+		m_Type          = other.m_Type;
+		m_PushConstants = std::move(other.m_PushConstants);
+		m_LayoutDatas   = std::move(other.m_LayoutDatas);
+		other.m_Owner   = nullptr;
+		other.m_Module  = VK_NULL_HANDLE;
+	}
+	return *this;
+}
+
+vku::ShaderStage::~ShaderStage()
+{
+	Reset();
+}
+
+void vku::ShaderStage::Reset()
+{
+	if (m_Module != VK_NULL_HANDLE)
+	{
+		VKU_ASSERT(m_Owner != nullptr, "Cannot destroy shader stage with no valid VkState owner");
+		if (m_Owner != nullptr)
+		{
+			vkDestroyShaderModule(m_Owner->m_LogicalDevice, m_Module, nullptr);
+		}
+	}
+	m_Owner = nullptr;
+	m_Module = VK_NULL_HANDLE;
 	m_StageBinary.clear();
 	m_LayoutDatas.clear();
 	m_PushConstants.clear();
-	vkDestroyShaderModule(vk.m_LogicalDevice, m_Module, nullptr);
+}
+
+void ShaderStage::Free(VkState& vk)
+{
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Shader stage freed with wrong or moved-from VkState");
+	Reset();
+}
+
+vku::ShaderProgram::ShaderProgram(ShaderProgram&& other) noexcept
+    : m_Owner(other.m_Owner)
+    , m_Stages(std::move(other.m_Stages))
+    , m_DescriptorSetLayout(other.m_DescriptorSetLayout)
+    , m_PushConstantRanges(std::move(other.m_PushConstantRanges))
+{
+	other.m_Owner = nullptr;
+	other.m_DescriptorSetLayout = VK_NULL_HANDLE;
+}
+
+vku::ShaderProgram& vku::ShaderProgram::operator=(ShaderProgram&& other) noexcept
+{
+	if (this != &other)
+	{
+		Reset();
+		m_Owner                = other.m_Owner;
+		m_Stages               = std::move(other.m_Stages);
+		m_DescriptorSetLayout  = other.m_DescriptorSetLayout;
+		m_PushConstantRanges   = std::move(other.m_PushConstantRanges);
+		other.m_Owner              = nullptr;
+		other.m_DescriptorSetLayout = VK_NULL_HANDLE;
+	}
+	return *this;
+}
+
+vku::ShaderProgram::~ShaderProgram()
+{
+	Reset();
+}
+
+void vku::ShaderProgram::Reset()
+{
+	if (m_DescriptorSetLayout != VK_NULL_HANDLE)
+	{
+		VKU_ASSERT(m_Owner != nullptr, "Cannot destroy shader program with no valid VkState owner");
+		if (m_Owner != nullptr)
+		{
+			vkDestroyDescriptorSetLayout(m_Owner->m_LogicalDevice, m_DescriptorSetLayout, nullptr);
+		}
+	}
+	m_Stages.clear();
+	m_PushConstantRanges.clear();
+	m_Owner = nullptr;
+	m_DescriptorSetLayout = VK_NULL_HANDLE;
 }
 
 void ShaderProgram::Free(VkState& vk)
 {
-	for (ShaderStage& stage : m_Stages)
-	{
-		stage.Free(vk);
-	}
-	vkDestroyDescriptorSetLayout(vk.m_LogicalDevice, m_DescriptorSetLayout, nullptr);
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Shader program freed with wrong or moved-from VkState");
+	Reset();
 }
 
-ShaderProgram ShaderProgram::CreateCompute(VkState& vk, ShaderStage& compute)
+ShaderProgram ShaderProgram::CreateCompute(VkState& vk, ShaderStage&& compute)
 {
 	VkDescriptorSetLayout                layout;
 
@@ -138,13 +234,16 @@ ShaderProgram ShaderProgram::CreateCompute(VkState& vk, ShaderStage& compute)
 	VK_CHECK(vkCreateDescriptorSetLayout(vk.m_LogicalDevice, &layoutInfo, nullptr, &layout))
 
 	Vector<ShaderStage> stages(*vk.m_CPUAllocator);
-	stages.push_back(compute);
-	auto shader = ShaderProgram(*vk.m_CPUAllocator, stages, layout);
+	stages.push_back(std::move(compute));
+	auto shader = ShaderProgram(vk, std::move(stages), layout);
 	return shader;
 }
 
-ShaderProgram::ShaderProgram(IAllocator& alloc, Vector<ShaderStage> shaderStages, VkDescriptorSetLayout layout)
-    : m_Stages(shaderStages), m_DescriptorSetLayout(layout), m_PushConstantRanges(alloc)
+ShaderProgram::ShaderProgram(VkState& vk, Vector<ShaderStage> shaderStages, VkDescriptorSetLayout layout)
+    : m_Owner(&vk)
+    , m_Stages(std::move(shaderStages))
+    , m_DescriptorSetLayout(layout)
+    , m_PushConstantRanges(*vk.m_CPUAllocator)
 {
 	BuildPushConstantRanges();
 }

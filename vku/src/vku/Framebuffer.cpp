@@ -2,29 +2,77 @@
 
 #include "volk.h"
 
+vku::Framebuffer::Framebuffer(Framebuffer&& other) noexcept
+    : m_Owner(other.m_Owner)
+    , m_ColourAttachments(std::move(other.m_ColourAttachments))
+    , m_DepthAttachments(std::move(other.m_DepthAttachments))
+    , m_ResolveAttachments(std::move(other.m_ResolveAttachments))
+    , m_RenderPassInfo(std::move(other.m_RenderPassInfo))
+    , m_ClearValues(std::move(other.m_ClearValues))
+    , m_AttachmentLoadOp(other.m_AttachmentLoadOp)
+    , m_Resolution(other.m_Resolution)
+{
+	other.m_Owner = nullptr;
+	other.m_RenderPassInfo.m_RenderPass = VK_NULL_HANDLE;
+}
+
+vku::Framebuffer& vku::Framebuffer::operator=(Framebuffer&& other) noexcept
+{
+	if (this != &other)
+	{
+		Reset();
+		m_Owner                   = other.m_Owner;
+		m_ColourAttachments       = std::move(other.m_ColourAttachments);
+		m_DepthAttachments        = std::move(other.m_DepthAttachments);
+		m_ResolveAttachments      = std::move(other.m_ResolveAttachments);
+		m_RenderPassInfo          = std::move(other.m_RenderPassInfo);
+		m_ClearValues             = std::move(other.m_ClearValues);
+		m_AttachmentLoadOp        = other.m_AttachmentLoadOp;
+		m_Resolution              = other.m_Resolution;
+		other.m_Owner             = nullptr;
+		other.m_RenderPassInfo.m_RenderPass = VK_NULL_HANDLE;
+	}
+	return *this;
+}
+
+vku::Framebuffer::~Framebuffer()
+{
+	Reset();
+}
+
+void vku::Framebuffer::Reset()
+{
+	if (m_Owner != nullptr)
+	{
+		for (auto& fb : m_RenderPassInfo.m_SwapchainFramebuffers)
+		{
+			vkDestroyFramebuffer(m_Owner->m_LogicalDevice, fb, nullptr);
+		}
+		if (m_RenderPassInfo.m_RenderPass != VK_NULL_HANDLE)
+		{
+			vkDestroyRenderPass(m_Owner->m_LogicalDevice, m_RenderPassInfo.m_RenderPass, nullptr);
+		}
+	}
+	m_RenderPassInfo.m_SwapchainFramebuffers.clear();
+	m_RenderPassInfo.m_RenderPassInfos.clear();
+	m_RenderPassInfo.m_RenderPass = VK_NULL_HANDLE;
+	m_ColourAttachments.clear();
+	m_DepthAttachments.clear();
+	m_ResolveAttachments.clear();
+	m_ClearValues.clear();
+	m_Owner = nullptr;
+}
+
 void vku::Framebuffer::Free(VkState& vk)
 {
-	for (auto& t : m_ColourAttachments)
-	{
-		t.Free(vk);
-	}
-	for (auto& t : m_DepthAttachments)
-	{
-		t.Free(vk);
-	}
-	for (auto& t : m_ResolveAttachments)
-	{
-		t.Free(vk);
-	}
-
-	for (auto& fb : m_RenderPassInfo.m_SwapchainFramebuffers)
-	{
-		vkDestroyFramebuffer(vk.m_LogicalDevice, fb, nullptr);
-	}
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Framebuffer freed with wrong or moved-from VkState");
+	Reset();
 }
 
 void vku::Framebuffer::Build(vku::VkState& vk)
 {
+	m_Owner = &vk;
 	BuildRenderPasses(vk);
 }
 

@@ -46,20 +46,20 @@ void RecordGraphicsCommandBuffers(VkState&                 vk,
 			        VkRect2D scissor{};
 			        scissor.offset = {0, 0};
 			        scissor.extent = VkExtent2D{static_cast<uint32_t>(vk.m_SwapChainImageExtent.width),
-			                                    static_cast<uint32_t>(vk.m_SwapChainImageExtent.height)};
+					                            static_cast<uint32_t>(vk.m_SwapChainImageExtent.height)};
 
 			        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 			        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 			        vkCmdBindVertexBuffers(commandBuffer, 0, 1, vertexBuffers, sizes);
 			        vkCmdBindIndexBuffer(commandBuffer, mesh.m_Mesh.m_IndexBuffer.m_GpuBuffer, 0, VK_INDEX_TYPE_UINT32);
 			        vkCmdBindDescriptorSets(commandBuffer,
-			                                VK_PIPELINE_BIND_POINT_GRAPHICS,
-			                                pipeline.m_PipelineLayout,
-			                                0,
-			                                1,
-			                                &descriptorSets[frameIndex],
-			                                0,
-			                                nullptr);
+					                        VK_PIPELINE_BIND_POINT_GRAPHICS,
+					                        pipeline.m_PipelineLayout,
+					                        0,
+					                        1,
+					                        &descriptorSets[frameIndex],
+					                        0,
+					                        nullptr);
 			        vkCmdDrawIndexed(commandBuffer, mesh.m_IndexCount, 1, 0, 0, 0);
 		        }
 		        vkCmdEndRenderPass(commandBuffer);
@@ -147,67 +147,76 @@ void CreateGraphicsDescriptorSets(VkState&                 vk,
 
 int main()
 {
-	bool                    enableMSAA = true;
-	VkState                 vk         = init::Create<VkSDL>("MSAA Example", 1920, 1080, enableMSAA);
-
-	Vector<MappedBuffer>    uniformBuffers(*vk.m_CPUAllocator);
-	Vector<VkDescriptorSet> descriptorSets(*vk.m_CPUAllocator);
-
-	ShaderProgram           prog =
-	        ShaderProgram::CreateGraphicsFromSourcePath(vk, "shaders/texture.vert", "shaders/texture.frag");
-
-	uint32_t       mipLevels;
-	VkImage        textureImage;
-	VkImageView    imageView;
-	VkDeviceMemory textureMemory;
-	VkSampler      imageSampler;
-	textures::CreateTexture(
-	        vk, "assets/viking_room.png", VK_FORMAT_R8G8B8A8_UNORM, textureImage, imageView, textureMemory, &mipLevels);
-	textures::CreateImageSampler(vk, mipLevels, VK_FILTER_LINEAR, VK_SAMPLER_ADDRESS_MODE_REPEAT, imageSampler);
-
-	auto           vertexDescription = VertexDataPosUv::GetVertexDescription(*vk.m_CPUAllocator);
-	VkPipelineData pipeline          = vku::pipelines::CreateRasterPipeline(vk,
-                                                                   prog,
-                                                                   vertexDescription,
-                                                                   defaults::CullNoneRasterStateMSAA,
-                                                                   vk.m_SwapchainImageRenderPass,
-                                                                   vk.m_SwapChainImageExtent);
-
-	// create vertex and index buffer
-	Model          model(*vk.m_CPUAllocator);
-	LoadModelAssimp(vk, model, "assets/viking_room.obj");
-
-	uniformBuffers = buffers::CreateUniformBuffers<MvpData>(vk);
-
-	CreateGraphicsDescriptorSets(
-	        vk, prog.m_DescriptorSetLayout, imageView, imageSampler, descriptorSets, uniformBuffers);
-
-	while (vk.m_ShouldRun)
+	bool enableMSAA = true;
+	auto vkOwner    = init::CreateOwned<VkSDL>("MSAA Example", 1920, 1080, enableMSAA);
 	{
-		vk.m_Backend->PreFrame(vk);
+		VkState&                vk = *vkOwner;
 
-		UpdateUniformBuffer(vk, uniformBuffers);
+		Vector<MappedBuffer>    uniformBuffers(*vk.m_CPUAllocator);
+		Vector<VkDescriptorSet> descriptorSets(*vk.m_CPUAllocator);
 
-		if (ImGui::Begin("Help"))
+		ShaderProgram           prog =
+		        ShaderProgram::CreateGraphicsFromSourcePath(vk, "shaders/texture.vert", "shaders/texture.frag");
+
+		uint32_t       mipLevels;
+		VkImage        textureImage;
+		VkImageView    imageView;
+		VkDeviceMemory textureMemory;
+		VkSampler      imageSampler;
+		textures::CreateTexture(vk,
+		                        "assets/viking_room.png",
+		                        VK_FORMAT_R8G8B8A8_UNORM,
+		                        textureImage,
+		                        imageView,
+		                        textureMemory,
+		                        &mipLevels);
+		textures::CreateImageSampler(vk, mipLevels, VK_FILTER_LINEAR, VK_SAMPLER_ADDRESS_MODE_REPEAT, imageSampler);
+
+		auto           vertexDescription = VertexDataPosUv::GetVertexDescription(*vk.m_CPUAllocator);
+		VkPipelineData pipeline          = vku::pipelines::CreateRasterPipeline(vk,
+		                                                                        prog,
+		                                                                        vertexDescription,
+		                                                                        defaults::CullNoneRasterStateMSAA,
+		                                                                        vk.m_SwapchainImageRenderPass,
+		                                                                        vk.m_SwapChainImageExtent);
+
+		// create vertex and index buffer
+		Model          model(*vk.m_CPUAllocator);
+		LoadModelAssimp(vk, model, "assets/viking_room.obj");
+
+		uniformBuffers = buffers::CreateUniformBuffers<MvpData>(vk);
+
+		CreateGraphicsDescriptorSets(
+		        vk, prog.m_DescriptorSetLayout, imageView, imageSampler, descriptorSets, uniformBuffers);
+
+		while (vk.m_ShouldRun)
 		{
+			vk.m_Backend->PreFrame(vk);
+
+			UpdateUniformBuffer(vk, uniformBuffers);
+
+			if (ImGui::Begin("Help"))
+			{
+			}
+			ImGui::End();
+			RecordGraphicsCommandBuffers(vk, pipeline, model, descriptorSets);
+
+			vk.m_Backend->PostFrame(vk);
 		}
-		ImGui::End();
-		RecordGraphicsCommandBuffers(vk, pipeline, model, descriptorSets);
 
-		vk.m_Backend->PostFrame(vk);
+		for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
+		{
+			uniformBuffers[i].Free(vk);
+		}
+		FreeModel(vk, model);
+
+		vkDestroySampler(vk.m_LogicalDevice, imageSampler, nullptr);
+		vkDestroyImageView(vk.m_LogicalDevice, imageView, nullptr);
+		vkDestroyImage(vk.m_LogicalDevice, textureImage, nullptr);
+		vkFreeMemory(vk.m_LogicalDevice, textureMemory, nullptr);
+		pipeline.Free(vk);
 	}
 
-	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
-	{
-		uniformBuffers[i].Free(vk);
-	}
-	FreeModel(vk, model);
-
-	vkDestroySampler(vk.m_LogicalDevice, imageSampler, nullptr);
-	vkDestroyImageView(vk.m_LogicalDevice, imageView, nullptr);
-	vkDestroyImage(vk.m_LogicalDevice, textureImage, nullptr);
-	vkFreeMemory(vk.m_LogicalDevice, textureMemory, nullptr);
-	pipeline.Free(vk);
-
+	init::Quit(*vkOwner);
 	return 0;
 }

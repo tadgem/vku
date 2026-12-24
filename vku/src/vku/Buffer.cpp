@@ -30,7 +30,7 @@ Buffer buffers::CreateBuffer(VkState& vk, VkDeviceSize size, VkBufferUsageFlags 
 
 	VK_CHECK(vmaCreateBuffer(vk.m_Allocator, &bufferInfo, &allocInfo, &buffer, &allocation, nullptr));
 
-	return Buffer(Buffer::BufferStorageType::GPUOnly, buffer, allocation, size);
+	return Buffer(vk, Buffer::BufferStorageType::GPUOnly, buffer, allocation, size);
 }
 
 void buffers::CopyBuffer(VkState& vk, VkBuffer& src, VkBuffer& dst, VkDeviceSize size)
@@ -66,7 +66,6 @@ Buffer buffers::CreateIndexBuffer(VkState& vk, uint32_t* indices, size_t count)
 	                          VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
 	CopyBuffer(vk, stagingBuf.m_GpuBuffer, buf.m_GpuBuffer, bufferSize);
-	stagingBuf.Free(vk);
 
 	return buf;
 }
@@ -77,7 +76,7 @@ MappedBuffer buffers::CreateMappedBuffer(VkState&              vk,
                                          VkMemoryPropertyFlags memoryProperties)
 {
 	Buffer       b = CreateBuffer(vk, VkDeviceSize{size}, bufferUsage, memoryProperties);
-	MappedBuffer mb(b);
+	MappedBuffer mb(std::move(b));
 	mb.Map(vk);
 	return mb;
 }

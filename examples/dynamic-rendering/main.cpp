@@ -30,7 +30,7 @@ struct ViewData
 
 static Transform g_Transform;
 
-ViewData         CreateView(VkState& vk, VkuIm3dState im3dState, ShaderProgram gbufferProg, ShaderProgram lightPassProg)
+ViewData CreateView(VkState& vk, VkuIm3dState& im3dState, ShaderProgram& gbufferProg, ShaderProgram& lightPassProg)
 {
 	Framebuffer gbuffer(*vk.m_CPUAllocator);
 	gbuffer.AddColourAttachment(vk,
@@ -98,12 +98,19 @@ ViewData         CreateView(VkState& vk, VkuIm3dState im3dState, ShaderProgram g
 	        buffers::CreateVertexBuffer<VertexDataPosUv>(vk, screenQuadVerts.data(), screenQuadVerts.size());
 	Buffer indexBuffer = buffers::CreateIndexBuffer(vk, screenQuadIndices.data(), screenQuadIndices.size());
 
-	Mesh   screenQuad{vertexBuffer, indexBuffer, 6};
+	Mesh   screenQuad{std::move(vertexBuffer), std::move(indexBuffer), 6};
 
-	return {gbuffer, finalImage, lightPassMat, im3dViewState, deferredIm3dViewState, {1920, 1080}, {}, screenQuad};
+	return {std::move(gbuffer),
+	        std::move(finalImage),
+	        std::move(lightPassMat),
+	        std::move(im3dViewState),
+	        std::move(deferredIm3dViewState),
+	        {1920, 1080},
+	        {},
+	        std::move(screenQuad)};
 }
 
-RenderData CreateRenderData(VkState& vk, ShaderProgram gbufferProg, ShaderProgram lightPassProg)
+RenderData CreateRenderData(VkState& vk, ShaderProgram& gbufferProg, ShaderProgram& lightPassProg)
 {
 	Vector<VkFormat> gbufferFormats(*vk.m_CPUAllocator);
 
@@ -137,7 +144,7 @@ RenderData CreateRenderData(VkState& vk, ShaderProgram gbufferProg, ShaderProgra
 	                                                                      presentFormats.data(),
 	                                                                      presentFormats.size());
 
-	return {gbufferPipeline, pipeline};
+	return {std::move(gbufferPipeline), std::move(pipeline)};
 }
 
 void FreeView(VkState& vk, ViewData& view)
@@ -427,17 +434,18 @@ RenderModel CreateRenderModelGbuffer(VkState& vk, const char* modelPath, ShaderP
 	LoadModelAssimp(vk, model, modelPath, true);
 
 	RenderModel renderModel(*vk.m_CPUAllocator);
-	renderModel.m_Original = model;
-	for (auto& mesh : model.m_Meshes)
+	renderModel.m_Original = std::move(model);
+	for (auto& mesh : renderModel.m_Original.m_Meshes)
 	{
 		RenderItem item(*vk.m_CPUAllocator);
-		int        materialIndex = std::min(mesh.m_MaterialIndex, (uint32_t) model.m_Materials.size() - 1);
-		item.m_Mesh              = mesh;
-		item.m_Material          = Material::Create(vk, shader);
+		int        materialIndex =
+		        std::min(mesh.m_MaterialIndex, static_cast<uint32_t>(renderModel.m_Original.m_Materials.size() - 1));
+		item.m_Mesh     = std::move(mesh);
+		item.m_Material = Material::Create(vk, shader);
 		item.m_Material.CreateBuffer(vk, 0, 0);
-		MaterialEx& material = model.m_Materials[mesh.m_MaterialIndex];
+		MaterialEx& material = renderModel.m_Original.m_Materials[materialIndex];
 		item.m_Material.SetSampler(vk, "diffuse", material.m_Diffuse.m_ImageView, material.m_Diffuse.m_Sampler);
-		renderModel.m_RenderItems.push_back(item);
+		renderModel.m_RenderItems.push_back(std::move(item));
 	}
 
 	return renderModel;
@@ -575,71 +583,67 @@ void OnIm3D()
 
 int main()
 {
-	bool    enableMSAA = false;
-	VkState vk         = init::Create<VkSDL>("Dynamic Rendering", 1920, 1080, enableMSAA);
-
-	VKU_LOG_INFO("vkCmdBeginRenderingKHR : address : {}", static_cast<const void*>(*vkCmdBeginRenderingKHR));
-	VKU_LOG_INFO("vkCmdEndRenderingKHR : address : {}", static_cast<const void*>(*vkCmdEndRenderingKHR));
-
-	auto              im3dState = LoadIm3D(vk);
-
-	DeferredLightData lightDataCpu{};
-	FillExampleLightData(lightDataCpu);
-
-	ShaderProgram GBufferProgram =
-	        ShaderProgram::CreateGraphicsFromSourcePath(vk, "shaders/gbuffer.vert", "shaders/gbuffer.frag");
-	ShaderProgram LightPassProgram =
-	        ShaderProgram::CreateGraphicsFromSourcePath(vk, "shaders/lights.vert", "shaders/lights.frag");
-
-	ViewData viewA          = CreateView(vk, im3dState, GBufferProgram, LightPassProgram);
-	viewA.m_Camera.Position = {-40.0, 10.0f, 30.0f};
-	ViewData viewB          = CreateView(vk, im3dState, GBufferProgram, LightPassProgram);
-	viewB.m_Camera.Position = {30.0, 0.0f, -20.0f};
-
-	Vector<ViewData*> views(*vk.m_CPUAllocator);
-	views.push_back(&viewA);
-	views.push_back(&viewB);
-
-	RenderData  renderData = CreateRenderData(vk, GBufferProgram, LightPassProgram);
-	// create vertex and index buffer
-	// allocate materials instead of raw buffers etc.
-	RenderModel m          = CreateRenderModelGbuffer(vk, "assets/Sponza/Sponza.gltf", GBufferProgram);
-
-	while (vk.m_Backend->ShouldRun(vk))
+	bool enableMSAA = false;
+	auto vkOwner    = init::CreateOwned<VkSDL>("Dynamic Rendering", 1920, 1080, enableMSAA);
 	{
-		vk.m_Backend->PreFrame(vk);
+		VkState& vk = *vkOwner;
+		VKU_LOG_INFO("vkCmdBeginRenderingKHR : address : {}", reinterpret_cast<const void*>(vkCmdBeginRenderingKHR));
+		VKU_LOG_INFO("vkCmdEndRenderingKHR : address : {}", reinterpret_cast<const void*>(vkCmdEndRenderingKHR));
 
-		Im3d::NewFrame();
+		auto              im3dState = LoadIm3D(vk);
 
-		for (int i = 0; i < m.m_RenderItems.size(); i++)
+		DeferredLightData lightDataCpu{};
+		FillExampleLightData(lightDataCpu);
+
+		ShaderProgram GBufferProgram =
+		        ShaderProgram::CreateGraphicsFromSourcePath(vk, "shaders/gbuffer.vert", "shaders/gbuffer.frag");
+		ShaderProgram LightPassProgram =
+		        ShaderProgram::CreateGraphicsFromSourcePath(vk, "shaders/lights.vert", "shaders/lights.frag");
+
+		ViewData viewA          = CreateView(vk, im3dState, GBufferProgram, LightPassProgram);
+		viewA.m_Camera.Position = {-40.0, 10.0f, 30.0f};
+		ViewData viewB          = CreateView(vk, im3dState, GBufferProgram, LightPassProgram);
+		viewB.m_Camera.Position = {30.0, 0.0f, -20.0f};
+
+		Vector<ViewData*> views(*vk.m_CPUAllocator);
+		views.push_back(&viewA);
+		views.push_back(&viewB);
+
+		RenderData  renderData = CreateRenderData(vk, GBufferProgram, LightPassProgram);
+		// create vertex and index buffer
+		// allocate materials instead of raw buffers etc.
+		RenderModel m          = CreateRenderModelGbuffer(vk, "assets/Sponza/Sponza.gltf", GBufferProgram);
+
+		while (vk.m_Backend->ShouldRun(vk))
 		{
-			UpdateRenderItemUniformBuffer(vk, m.m_RenderItems[i].m_Material);
+			vk.m_Backend->PreFrame(vk);
+
+			Im3d::NewFrame();
+
+			for (int i = 0; i < m.m_RenderItems.size(); i++)
+			{
+				UpdateRenderItemUniformBuffer(vk, m.m_RenderItems[i].m_Material);
+			}
+
+			for (int i = 0; i < views.size(); i++)
+			{
+				UpdateViewData(vk, views[i], lightDataCpu);
+			}
+
+			OnIm3D();
+
+			Im3d::EndFrame();
+
+			RecordCommandBuffersV2(vk, views, renderData, m, *Mesh::g_ScreenSpaceQuad, im3dState, lightDataCpu);
+
+			OnImGui(vk, lightDataCpu, views);
+
+			vk.m_Backend->PostFrame(vk);
 		}
-
-		for (int i = 0; i < views.size(); i++)
-		{
-			UpdateViewData(vk, views[i], lightDataCpu);
-		}
-
-		OnIm3D();
-
-		Im3d::EndFrame();
-
-		RecordCommandBuffersV2(vk, views, renderData, m, *Mesh::g_ScreenSpaceQuad, im3dState, lightDataCpu);
-
-		OnImGui(vk, lightDataCpu, views);
-
-		vk.m_Backend->PostFrame(vk);
+		FreeView(vk, viewA);
+		FreeView(vk, viewB);
 	}
-	GBufferProgram.Free(vk);
-	LightPassProgram.Free(vk);
 
-	FreeView(vk, viewA);
-	FreeView(vk, viewB);
-
-	m.Free(vk);
-
-	FreeIm3d(vk, im3dState);
-
+	init::Quit(*vkOwner);
 	return 0;
 }

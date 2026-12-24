@@ -175,7 +175,7 @@ void RecordGraphicsCommandBuffers(VkState& vk, VkPipelineData& particlePipeline,
 		        VkRect2D scissor{};
 		        scissor.offset = {0, 0};
 		        scissor.extent = VkExtent2D{static_cast<uint32_t>(vk.m_SwapChainImageExtent.width),
-		                                    static_cast<uint32_t>(vk.m_SwapChainImageExtent.height)};
+				                            static_cast<uint32_t>(vk.m_SwapChainImageExtent.height)};
 
 		        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 		        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
@@ -217,9 +217,9 @@ static void CreateComputeBuffers(VkState&             vk,
 
 	MappedBuffer stagingBuffer =
 	        buffers::CreateMappedBuffer(vk,
-	                                    buffer_size,
-	                                    VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-	                                    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+			                            buffer_size,
+			                            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+			                            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
 	memcpy(stagingBuffer.m_MappedAddr, particles.data(), buffer_size);
 
@@ -230,10 +230,10 @@ static void CreateComputeBuffers(VkState&             vk,
 
 		shaderStorageBuffers[f] =
 		        buffers::CreateBuffer(vk,
-		                              buffer_size,
-		                              VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
-		                                      VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-		                              VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+				                      buffer_size,
+				                      VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
+				                              VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+				                      VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
 		buffers::CopyBuffer(vk, stagingBuffer.m_GpuBuffer, shaderStorageBuffers[f].m_GpuBuffer, buffer_size);
 	}
@@ -376,53 +376,57 @@ VkPipeline CreateComputePipeline(VkState&               vk,
 
 int main()
 {
-	bool          enableMSAA     = false;
-	VkState       vk             = init::Create<VkSDL>("Forward Lights", 1920, 1080, enableMSAA);
-
-	// shader abstraction
-	ShaderProgram particles_prog = ShaderProgram::CreateComputeFromSourcePath(vk, "shaders/particles.comp");
-	ShaderProgram draw_particles =
-	        ShaderProgram::CreateGraphicsFromSourcePath(vk, "shaders/draw_particle.vert", "shaders/draw_particle.frag");
-	Material            computeMaterial = Material::Create(vk, particles_prog);
-
-	std::vector<Buffer> uniformBuffers;
-	std::vector<Buffer> shaderStorageBuffers;
-	CreateComputeBuffers(vk, uniformBuffers, shaderStorageBuffers);
-
-	particleDeltaUniformData                            = buffers::CreateUniformBuffersT<ParticlesUBOData>(vk);
-
-	VkDescriptorSetLayout                        layout = CreateComputeDescriptorLayouts(vk);
-	Array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> computeDescriptors =
-	        CreateComputeDescriptorSets(vk, layout, uniformBuffers, shaderStorageBuffers);
-	VkPipelineLayout   computePipelineLayout;
-	VkPipeline         computePipeline = CreateComputePipeline(vk, layout, particles_prog, computePipelineLayout);
-
-	RasterizationState rasterState     = {
-            VK_POLYGON_MODE_FILL, VK_CULL_MODE_NONE, false, VK_COMPARE_OP_ALWAYS, VK_PRIMITIVE_TOPOLOGY_POINT_LIST};
-
-	auto           particleVertexDescription = Particle::GetVertexDescription(*vk.m_CPUAllocator);
-	VkPipelineData particlePipeline          = vku::pipelines::CreateRasterPipeline(vk,
-                                                                           draw_particles,
-                                                                           particleVertexDescription,
-                                                                           rasterState,
-                                                                           vk.m_SwapchainImageRenderPass,
-                                                                           vk.m_SwapChainImageExtent);
-
-	while (vk.m_ShouldRun)
+	bool enableMSAA = false;
+	auto vkOwner    = init::CreateOwned<VkSDL>("Forward Lights", 1920, 1080, enableMSAA);
 	{
-		vk.m_Backend->PreFrame(vk);
+		VkState&      vk             = *vkOwner;
 
-		UpdateUniformBuffer(vk);
+		// shader abstraction
+		ShaderProgram particles_prog = ShaderProgram::CreateComputeFromSourcePath(vk, "shaders/particles.comp");
+		ShaderProgram draw_particles = ShaderProgram::CreateGraphicsFromSourcePath(
+		        vk, "shaders/draw_particle.vert", "shaders/draw_particle.frag");
+		Material            computeMaterial = Material::Create(vk, particles_prog);
 
-		OnImGui(vk);
+		std::vector<Buffer> uniformBuffers;
+		std::vector<Buffer> shaderStorageBuffers;
+		CreateComputeBuffers(vk, uniformBuffers, shaderStorageBuffers);
 
-		RecordComputeCommandBuffers(vk, computePipeline, computePipelineLayout, computeDescriptors);
-		RecordGraphicsCommandBuffers(vk, particlePipeline, shaderStorageBuffers);
+		particleDeltaUniformData                            = buffers::CreateUniformBuffersT<ParticlesUBOData>(vk);
 
-		vk.m_Backend->PostFrame(vk);
+		VkDescriptorSetLayout                        layout = CreateComputeDescriptorLayouts(vk);
+		Array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> computeDescriptors =
+		        CreateComputeDescriptorSets(vk, layout, uniformBuffers, shaderStorageBuffers);
+		VkPipelineLayout   computePipelineLayout;
+		VkPipeline         computePipeline = CreateComputePipeline(vk, layout, particles_prog, computePipelineLayout);
+
+		RasterizationState rasterState     = {
+		        VK_POLYGON_MODE_FILL, VK_CULL_MODE_NONE, false, VK_COMPARE_OP_ALWAYS, VK_PRIMITIVE_TOPOLOGY_POINT_LIST};
+
+		auto           particleVertexDescription = Particle::GetVertexDescription(*vk.m_CPUAllocator);
+		VkPipelineData particlePipeline          = vku::pipelines::CreateRasterPipeline(vk,
+		                                                                                draw_particles,
+		                                                                                particleVertexDescription,
+		                                                                                rasterState,
+		                                                                                vk.m_SwapchainImageRenderPass,
+		                                                                                vk.m_SwapChainImageExtent);
+
+		while (vk.m_ShouldRun)
+		{
+			vk.m_Backend->PreFrame(vk);
+
+			UpdateUniformBuffer(vk);
+
+			OnImGui(vk);
+
+			RecordComputeCommandBuffers(vk, computePipeline, computePipelineLayout, computeDescriptors);
+			RecordGraphicsCommandBuffers(vk, particlePipeline, shaderStorageBuffers);
+
+			vk.m_Backend->PostFrame(vk);
+		}
+
+		particleDeltaUniformData.Free(vk);
 	}
 
-	particleDeltaUniformData.Free(vk);
-
+	init::Quit(*vkOwner);
 	return 0;
 }

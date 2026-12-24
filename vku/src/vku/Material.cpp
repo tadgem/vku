@@ -79,6 +79,51 @@ vku::Material::Material(IAllocator& alloc)
     , m_Samplers(alloc)
 {}
 
+vku::Material::Material(Material&& other) noexcept
+    : m_Owner(other.m_Owner)
+    , m_ShaderName(std::move(other.m_ShaderName))
+    , m_DescriptorSets(std::move(other.m_DescriptorSets))
+    , m_PushConstants(std::move(other.m_PushConstants))
+    , m_ShaderBuffers(std::move(other.m_ShaderBuffers))
+    , m_UniformBufferAccessors(std::move(other.m_UniformBufferAccessors))
+    , m_Samplers(std::move(other.m_Samplers))
+{
+	other.m_Owner = nullptr;
+}
+
+vku::Material& vku::Material::operator=(Material&& other) noexcept
+{
+	if (this != &other)
+	{
+		Reset();
+		m_Owner                 = other.m_Owner;
+		m_ShaderName            = std::move(other.m_ShaderName);
+		m_DescriptorSets        = std::move(other.m_DescriptorSets);
+		m_PushConstants         = std::move(other.m_PushConstants);
+		m_ShaderBuffers         = std::move(other.m_ShaderBuffers);
+		m_UniformBufferAccessors = std::move(other.m_UniformBufferAccessors);
+		m_Samplers              = std::move(other.m_Samplers);
+		other.m_Owner           = nullptr;
+	}
+	return *this;
+}
+
+vku::Material::~Material()
+{
+	Reset();
+}
+
+void vku::Material::Reset()
+{
+	m_UniformBufferAccessors.clear();
+	m_ShaderBuffers.clear();
+	m_Samplers.clear();
+	m_DescriptorSets.clear();
+	m_PushConstants.clear();
+	m_ShaderName.clear();
+	m_Owner = nullptr;
+}
+
 vku::Material::ShaderBufferBindingData::ShaderBufferBindingData(uint32_t                    set,
                                                                 uint32_t                    binding,
                                                                 VkDeviceSize                size,
@@ -108,6 +153,7 @@ bool vku::Material::ShaderBufferBindingData::Ready() const
 
 void vku::Material::UpdateDescriptors(VkState& vk)
 {
+	VKU_ASSERT(m_Owner == &vk, "Material used with wrong or moved-from VkState");
 	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 	{
 		// write buffers to descriptor set + default texture for any samplers
@@ -187,6 +233,7 @@ void vku::Material::UpdateDescriptors(VkState& vk)
 vku::Material vku::Material::Create(VkState& vk, ShaderProgram& shader)
 {
 	Material mat(*vk.m_CPUAllocator);
+	mat.m_Owner = &vk;
 
 	String   materialShaderName(*vk.m_CPUAllocator);
 
@@ -219,6 +266,7 @@ void vku::Material::AttachBuffer(VkState&               vk,
                                  uint32_t               binding,
                                  ShaderBufferFrameData& buffer)
 {
+	VKU_ASSERT(m_Owner == &vk, "Material used with wrong or moved-from VkState");
 	VkDeviceSize         size = buffer.m_UniformBuffers[0]->m_Size;
 	DescriptorSetBinding b(set, binding, size);
 
@@ -237,6 +285,7 @@ void vku::Material::AttachBuffer(VkState&               vk,
 
 void vku::Material::CreateBuffer(VkState& vk, uint32_t set, uint32_t binding)
 {
+	VKU_ASSERT(m_Owner == &vk, "Material used with wrong or moved-from VkState");
 	DescriptorSetBinding bind_handle{};
 	for (auto& [b, _] : m_ShaderBuffers)
 	{
@@ -257,7 +306,7 @@ void vku::Material::CreateBuffer(VkState& vk, uint32_t set, uint32_t binding)
 	                                                buffers::CreateUniformBuffers(vk, bind_handle.m_BindingSize) :
 	                                                buffers::CreateShaderStorageBuffers(vk, bind_handle.m_BindingSize);
 
-	m_ShaderBuffers[bind_handle].m_Buffer = newBuffer;
+	m_ShaderBuffers[bind_handle].m_Buffer = std::move(newBuffer);
 	UpdateDescriptors(vk);
 }
 
@@ -267,6 +316,7 @@ bool vku::Material::SetSampler(VkState&           vk,
                                const VkSampler&   sampler,
                                bool               isAttachment)
 {
+	VKU_ASSERT(m_Owner == &vk, "Material used with wrong or moved-from VkState");
 	auto nameStr = String(name, *vk.m_CPUAllocator);
 	if (m_Samplers.find(nameStr) == m_Samplers.end())
 	{
@@ -304,6 +354,7 @@ bool vku::Material::SetColourAttachment(VkState&      vk,
                                         Framebuffer&  framebuffer,
                                         uint32_t      colourAttachmentIndex)
 {
+	VKU_ASSERT(m_Owner == &vk, "Material used with wrong or moved-from VkState");
 	if (m_Samplers.find(name) == m_Samplers.end())
 	{
 		VKU_LOG_ERROR("Material with shader {} : No associated sampler with name {}", m_ShaderName, name);
@@ -348,6 +399,7 @@ bool vku::Material::SetColourAttachment(VkState&     vk,
 
 bool vku::Material::SetDepthAttachment(VkState& vk, const String& name, Framebuffer& framebuffer)
 {
+	VKU_ASSERT(m_Owner == &vk, "Material used with wrong or moved-from VkState");
 	if (m_Samplers.find(name) == m_Samplers.end())
 	{
 		return false;
@@ -385,23 +437,9 @@ bool vku::Material::SetDepthAttachment(VkState& vk, const char* name, Framebuffe
 
 void vku::Material::Free(VkState& vk)
 {
-	m_UniformBufferAccessors.clear();
-
-	for (auto& [setBinding, buffer] : m_ShaderBuffers)
-	{
-		buffer.m_Buffer.Free(vk);
-	}
-
-	m_ShaderBuffers.clear();
-	m_Samplers.clear();
-
-	/*for (auto& frameDescriptorSets : m_DescriptorSets)
-    {
-        for (auto& set : frameDescriptorSets.m_Sets)
-        {
-            VK_CHECK(vkFreeDescriptorSets(vk.m_LogicalDevice, vk.m_DescriptorPool, 1, &set));
-        }
-    }*/
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Material freed with wrong or moved-from VkState");
+	Reset();
 }
 
 bool vku::Material::SetSampler(vku::VkState& vk, const char* name, vku::Texture& texture)

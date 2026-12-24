@@ -9,49 +9,186 @@ bool vku::QueueFamilyIndices::IsComplete() const
 	bool foundPresentQueue  = m_QueueFamilies.find(QueueFamilyType::Present) != m_QueueFamilies.end();
 	return foundGraphicsQueue && foundPresentQueue;
 }
+void vku::MappedBuffer::Unmap()
+{
+	if (m_MappedAddr == nullptr)
+	{
+		return;
+	}
+	VKU_ASSERT(m_Owner != nullptr, "Cannot unmap a buffer with no valid VkState owner");
+	vmaUnmapMemory(m_Owner->m_Allocator, m_GpuMemory);
+	m_MappedAddr = nullptr;
+}
+
 void vku::MappedBuffer::Free(vku::VkState& vk)
 {
-	vmaUnmapMemory(vk.m_Allocator, m_GpuMemory);
-	Buffer::Free(vk);
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Buffer freed with wrong or moved-from VkState");
+	Unmap();
+	Buffer::Reset();
 }
 
 vku::QueueFamilyIndices::QueueFamilyIndices(IAllocator& alloc) : m_QueueFamilies(alloc) {}
 
 void vku::ShaderBufferFrameData::Free(vku::VkState& vk)
 {
-	if (!Ready())
+	(void) vk;
+	for (auto& buffer : m_UniformBuffers)
 	{
-		return;
-	}
-	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
-	{
-		m_UniformBuffers[i]->Free(vk);
+		buffer.reset();
 	}
 }
 
-void vku::VkPipelineData::Free(vku::VkState& vk) const
+void vku::VkPipelineData::Reset()
 {
-	vkDestroyPipelineLayout(vk.m_LogicalDevice, m_PipelineLayout, nullptr);
-	vkDestroyPipeline(vk.m_LogicalDevice, m_Pipeline, nullptr);
+	if (m_Pipeline != VK_NULL_HANDLE || m_PipelineLayout != VK_NULL_HANDLE)
+	{
+		VKU_ASSERT(m_Owner != nullptr, "Cannot destroy pipeline with no valid VkState owner");
+		if (m_Owner != nullptr)
+		{
+			vkDestroyPipelineLayout(m_Owner->m_LogicalDevice, m_PipelineLayout, nullptr);
+			vkDestroyPipeline(m_Owner->m_LogicalDevice, m_Pipeline, nullptr);
+		}
+	}
+	m_Owner          = nullptr;
+	m_Pipeline       = VK_NULL_HANDLE;
+	m_PipelineLayout = VK_NULL_HANDLE;
 }
+
+void vku::VkPipelineData::Free(vku::VkState& vk)
+{
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Pipeline freed with wrong or moved-from VkState");
+	Reset();
+}
+
+vku::VkPipelineData::VkPipelineData(VkPipelineData&& other) noexcept
+	: m_Owner(other.m_Owner), m_Pipeline(other.m_Pipeline), m_PipelineLayout(other.m_PipelineLayout)
+{
+	other.m_Owner          = nullptr;
+	other.m_Pipeline       = VK_NULL_HANDLE;
+	other.m_PipelineLayout = VK_NULL_HANDLE;
+}
+
+vku::VkPipelineData& vku::VkPipelineData::operator=(VkPipelineData&& other) noexcept
+{
+	if (this != &other)
+	{
+		Reset();
+		m_Owner                = other.m_Owner;
+		m_Pipeline             = other.m_Pipeline;
+		m_PipelineLayout       = other.m_PipelineLayout;
+		other.m_Owner          = nullptr;
+		other.m_Pipeline       = VK_NULL_HANDLE;
+		other.m_PipelineLayout = VK_NULL_HANDLE;
+	}
+	return *this;
+}
+
+vku::VkPipelineData::~VkPipelineData()
+{
+	Reset();
+}
+
+vku::Buffer::Buffer(VkState& vk, const BufferStorageType& bufferType, VkBuffer buf, VmaAllocation alloc, VkDeviceSize size)
+    : m_Owner(&vk), m_GpuBuffer(buf), m_GpuMemory(alloc), m_Size(size), m_Type(bufferType)
+{}
+
+vku::Buffer::~Buffer()
+{
+	Reset();
+}
+
+void vku::Buffer::Reset()
+{
+	if (m_GpuBuffer != VK_NULL_HANDLE || m_GpuMemory != VK_NULL_HANDLE)
+	{
+		VKU_ASSERT(m_Owner != nullptr, "Cannot destroy GPU buffer with no valid VkState owner");
+		if (m_Owner != nullptr)
+		{
+			vkDestroyBuffer(m_Owner->m_LogicalDevice, m_GpuBuffer, nullptr);
+			vmaFreeMemory(m_Owner->m_Allocator, m_GpuMemory);
+		}
+	}
+	m_Owner     = nullptr;
+	m_GpuBuffer = VK_NULL_HANDLE;
+	m_GpuMemory = VK_NULL_HANDLE;
+	m_Size      = 0;
+}
+
 void vku::Buffer::Free(vku::VkState& vk)
 {
-	vkDestroyBuffer(vk.m_LogicalDevice, m_GpuBuffer, nullptr);
-	vmaFreeMemory(vk.m_Allocator, m_GpuMemory);
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Buffer freed with wrong or moved-from VkState");
+	Reset();
 }
 
-vku::Buffer::Buffer(const BufferStorageType& bufferType, VkBuffer buf, VmaAllocation alloc, VkDeviceSize size)
-    : m_GpuBuffer(buf), m_GpuMemory(alloc), m_Size(size), m_Type(bufferType)
-{}
+vku::Buffer::Buffer(Buffer&& other) noexcept
+	: m_Owner(other.m_Owner)
+	, m_GpuBuffer(other.m_GpuBuffer)
+	, m_GpuMemory(other.m_GpuMemory)
+	, m_Size(other.m_Size)
+	, m_Type(other.m_Type)
+{
+	other.m_Owner     = nullptr;
+	other.m_GpuBuffer = VK_NULL_HANDLE;
+	other.m_GpuMemory = VK_NULL_HANDLE;
+	other.m_Size      = 0;
+}
+
+vku::Buffer& vku::Buffer::operator=(Buffer&& other) noexcept
+{
+	if (this != &other)
+	{
+		Reset();
+		m_Owner     = other.m_Owner;
+		m_GpuBuffer = other.m_GpuBuffer;
+		m_GpuMemory = other.m_GpuMemory;
+		m_Size      = other.m_Size;
+		m_Type      = other.m_Type;
+		other.m_Owner     = nullptr;
+		other.m_GpuBuffer = VK_NULL_HANDLE;
+		other.m_GpuMemory = VK_NULL_HANDLE;
+		other.m_Size      = 0;
+	}
+	return *this;
+}
 
 void vku::MappedBuffer::Map(VkState& vk)
 {
+	VKU_ASSERT(m_Owner == &vk, "Mapped buffer must be owned by the provided VkState");
+	VKU_ASSERT(m_MappedAddr == nullptr, "Mapped buffer is already mapped");
 	vmaMapMemory(vk.m_Allocator, m_GpuMemory, &m_MappedAddr);
 }
 
-vku::MappedBuffer::MappedBuffer(Buffer& buf)
-    : Buffer(Buffer::BufferStorageType::Mapped, buf.m_GpuBuffer, buf.m_GpuMemory, buf.m_Size), m_MappedAddr(nullptr)
-{}
+vku::MappedBuffer::MappedBuffer(Buffer&& buf)
+    : Buffer(std::move(buf)), m_MappedAddr(nullptr)
+{
+	m_Type = BufferStorageType::Mapped;
+}
+
+vku::MappedBuffer::MappedBuffer(MappedBuffer&& other) noexcept
+    : Buffer(std::move(other)), m_MappedAddr(other.m_MappedAddr)
+{
+	other.m_MappedAddr = nullptr;
+}
+
+vku::MappedBuffer& vku::MappedBuffer::operator=(MappedBuffer&& other) noexcept
+{
+	if (this != &other)
+	{
+		Unmap();
+		Buffer::operator=(std::move(other));
+		m_MappedAddr       = other.m_MappedAddr;
+		other.m_MappedAddr = nullptr;
+	}
+	return *this;
+}
+
+vku::MappedBuffer::~MappedBuffer()
+{
+	Unmap();
+}
 
 bool vku::ShaderBufferFrameData::CanSet(uint32_t frameIndex) const
 {

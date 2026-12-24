@@ -240,7 +240,7 @@ void ProcessMesh(vku::VkState& vk, Model& model, aiMesh* mesh, aiNode* node, con
 	m.m_Mesh.m_IndexBuffer  = buffers::CreateIndexBuffer(vk, indices);
 	m.m_IndexCount          = static_cast<uint32_t>(indices.size());
 	m.m_AABB                = aabb;
-	model.m_Meshes.push_back(m);
+	model.m_Meshes.push_back(std::move(m));
 }
 
 AABB TransformAABB(AABB& in, glm::mat4& m)
@@ -327,7 +327,7 @@ void ProcessMeshWithNormals(vku::VkState& vk, Model& model, aiMesh* mesh, aiNode
 	m.m_IndexCount          = static_cast<uint32_t>(indices.size());
 	m.m_MaterialIndex       = mesh->mMaterialIndex;
 	m.m_AABB                = aabb;
-	model.m_Meshes.push_back(m);
+	model.m_Meshes.push_back(std::move(m));
 }
 
 void ProcessNode(vku::VkState& vk, Model& model, aiNode* node, const aiScene* scene, bool withNormals = false)
@@ -405,7 +405,9 @@ void LoadModelAssimp(vku::VkState& vk, Model& model, const char* path, bool with
 			aiGetMaterialTexture(meshMaterial, aiTextureType_DIFFUSE, 0, &resultPath);
 			vku::String  finalPath = directory + vku::String(resultPath.C_Str(), *vk.m_CPUAllocator);
 			vku::Texture texture   = vku::Texture::CreateTexture(vk, finalPath.c_str(), VK_FORMAT_R8G8B8A8_UNORM);
-			model.m_Materials.push_back({texture});
+			MaterialEx   materialEx;
+			materialEx.m_Diffuse = std::move(texture);
+			model.m_Materials.push_back(std::move(materialEx));
 		}
 	}
 }
@@ -439,17 +441,10 @@ struct RenderModel
 
 	void Free(vku::VkState& vk)
 	{
-		for (auto& item : m_RenderItems)
-		{
-			item.m_Material.Free(vk);
-			FreeMesh(vk, item.m_Mesh);
-		}
-
-		for (auto& mat : m_Original.m_Materials)
-		{
-			mat.m_Diffuse.Free(vk);
-		}
+		(void) vk;
 		m_RenderItems.clear();
+		m_Original.m_Meshes.clear();
+		m_Original.m_Materials.clear();
 	}
 };
 

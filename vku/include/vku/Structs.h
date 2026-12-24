@@ -19,6 +19,8 @@
 #include "vku/Allocator.h"
 #include "vku/DescriptorSetAllocator.h"
 #include "vku/Macros.h"
+#include <cassert>
+
 #include "memory.h"
 
 struct NVGcontext;
@@ -142,28 +144,41 @@ public:
 		ShaderStorage
 	};
 
-	VkBuffer          m_GpuBuffer = VK_NULL_HANDLE;
-	VmaAllocation     m_GpuMemory = VK_NULL_HANDLE;
-	VkDeviceSize      m_Size      = 0;
-	BufferStorageType m_Type;
+	VkState*          m_Owner      = nullptr;
+	VkBuffer          m_GpuBuffer  = VK_NULL_HANDLE;
+	VmaAllocation     m_GpuMemory  = VK_NULL_HANDLE;
+	VkDeviceSize      m_Size       = 0;
+	BufferStorageType m_Type       = GPUOnly;
 
-	Buffer(const BufferStorageType& bufferType, VkBuffer buf, VmaAllocation alloc, VkDeviceSize size);
-	Buffer()          = default;
-	virtual ~Buffer() = default;
-	virtual void Free(VkState& vk);
+	Buffer(VkState& vk, const BufferStorageType& bufferType, VkBuffer buf, VmaAllocation alloc, VkDeviceSize size);
+	Buffer() = default;
+	Buffer(const Buffer&)            = delete;
+	Buffer& operator=(const Buffer&) = delete;
+	Buffer(Buffer&& other) noexcept;
+	Buffer& operator=(Buffer&& other) noexcept;
+	virtual ~Buffer();
+
+	void             Reset();
+	virtual void     Free(VkState& vk);
 };
 
 // reuse this for generic cpu dynamic buffer
 class MappedBuffer : public Buffer
 {
 public:
-	MappedBuffer(Buffer& b);
-	MappedBuffer()     = default;
+	MappedBuffer() = default;
+	explicit MappedBuffer(Buffer&& b);
+	MappedBuffer(const MappedBuffer&)            = delete;
+	MappedBuffer& operator=(const MappedBuffer&) = delete;
+	MappedBuffer(MappedBuffer&& other) noexcept;
+	MappedBuffer& operator=(MappedBuffer&& other) noexcept;
+	~MappedBuffer() override;
 
 	void* m_MappedAddr = nullptr;
 
-	void  Map(VkState& vk);
-	void  Free(VkState& vk) override;
+	void Map(VkState& vk);
+	void Unmap();
+	void Free(VkState& vk) override;
 };
 
 struct ShaderBufferFrameData
@@ -271,7 +286,7 @@ struct PipelineDynamicState
 struct RenderPassInfo
 {
 	Vector<VkFramebuffer>         m_SwapchainFramebuffers;
-	VkRenderPass                  m_RenderPass;
+	VkRenderPass                  m_RenderPass = VK_NULL_HANDLE;
 	Vector<VkRenderPassBeginInfo> m_RenderPassInfos;
 
 	RenderPassInfo(IAllocator& alloc) : m_SwapchainFramebuffers(alloc), m_RenderPassInfos(alloc) {};
@@ -323,18 +338,23 @@ struct VkState;
 
 struct VkPipelineData
 {
-	VkPipelineData(VkPipeline pipeline, VkPipelineLayout layout)
-	{
-		m_Pipeline       = pipeline;
-		m_PipelineLayout = layout;
-	}
-
-	VkPipelineData() = default;
-
-	void             Free(VkState& vk) const;
-
+	VkState* m_Owner = nullptr;
 	VkPipeline       m_Pipeline       = VK_NULL_HANDLE;
 	VkPipelineLayout m_PipelineLayout = VK_NULL_HANDLE;
+
+	VkPipelineData(VkState& vk, VkPipeline pipeline, VkPipelineLayout layout)
+	    : m_Owner(&vk), m_Pipeline(pipeline), m_PipelineLayout(layout)
+	{}
+
+	VkPipelineData() = default;
+	VkPipelineData(const VkPipelineData&)            = delete;
+	VkPipelineData& operator=(const VkPipelineData&) = delete;
+	VkPipelineData(VkPipelineData&& other) noexcept;
+	VkPipelineData& operator=(VkPipelineData&& other) noexcept;
+	~VkPipelineData();
+
+	void            Reset();
+	void            Free(VkState& vk);
 };
 
 class VkBackend

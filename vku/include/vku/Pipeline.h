@@ -13,7 +13,7 @@ namespace pipelines
 	VkPipelineData CreateDynamicRasterPipeline(VkState&            vk,
 	                                           ShaderProgram&      shader,
 	                                           VertexDescription&  vertexDescription,
-	                                           RasterizationState& rasterState,
+	                                           const RasterizationState& rasterState,
 	                                           VkExtent2D          resolution,
 	                                           VkFormat*           colourAttachments,
 	                                           uint32_t            colourAttachmentCount);
@@ -21,7 +21,7 @@ namespace pipelines
 	VkPipelineData CreateDynamicRasterPipeline(VkState&                 vk,
 	                                           ShaderProgram&           shader,
 	                                           VertexDescription&       vertexDescription,
-	                                           RasterizationState&      rasterState,
+	                                           const RasterizationState& rasterState,
 	                                           VkExtent2D               resolution,
 	                                           VkFormat*                colourAttachments,
 	                                           uint32_t                 colourAttachmentCount,
@@ -30,14 +30,14 @@ namespace pipelines
 	VkPipelineData CreateRasterPipeline(VkState&            vk,
 	                                    ShaderProgram&      shader,
 	                                    VertexDescription&  vertexDescription,
-	                                    RasterizationState& rasterState,
+	                                    const RasterizationState& rasterState,
 	                                    VkRenderPass&       pipelineRenderPass,
 	                                    VkExtent2D          resolution,
 	                                    uint32_t            colorAttachmentCount = 1);
 	VkPipelineData CreateRasterPipeline(VkState&                 vk,
 	                                    ShaderProgram&           shader,
 	                                    VertexDescription&       vertexDescription,
-	                                    RasterizationState&      rasterState,
+	                                    const RasterizationState& rasterState,
 	                                    VkRenderPass&            pipelineRenderPass,
 	                                    VkExtent2D               resolution,
 	                                    PipelineAttachmentState& attachmentState);
@@ -78,9 +78,9 @@ namespace pipelines
 			return m_PipelineMaterials.back();
 		}
 
-		VkPipelineData* AddPipeline(VkPipeline pipeline, VkPipelineLayout layout)
+		VkPipelineData* AddPipeline(VkState& vk, VkPipeline pipeline, VkPipelineLayout layout)
 		{
-			m_PipelineDatas.emplace_back(new VkPipelineData(pipeline, layout));
+			m_PipelineDatas.emplace_back(new VkPipelineData(vk, pipeline, layout));
 			return m_PipelineDatas.back();
 		}
 
@@ -152,7 +152,7 @@ namespace pipelines
 
 		VkPipelineData* AddPipeline(VkState& vk, VkPipeline pipeline, VkPipelineLayout layout)
 		{
-			m_PipelineDatas.emplace_back(new VkPipelineData(pipeline, layout));
+			m_PipelineDatas.emplace_back(new VkPipelineData(vk, pipeline, layout));
 			return m_PipelineDatas.back();
 		}
 

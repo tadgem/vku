@@ -243,28 +243,111 @@ void vku::Texture::InitDefaultTexture(vku::VkState& vk)
 
 void vku::Texture::FreeDefaultTexture(vku::VkState& vk)
 {
+	(void) vk;
 	if (!g_DefaultTexture)
 		return;
-	g_DefaultTexture->Free(vk);
+	VKU_ASSERT(g_DefaultTexture->m_Owner == &vk, "Default texture freed with wrong or moved-from VkState");
 	delete g_DefaultTexture;
 	g_DefaultTexture = nullptr;
 }
 
+vku::Texture::Texture(Texture&& other) noexcept
+	: m_Owner(other.m_Owner)
+	, m_Image(other.m_Image)
+	, m_ImageView(other.m_ImageView)
+	, m_Memory(other.m_Memory)
+	, m_Sampler(other.m_Sampler)
+	, m_Format(other.m_Format)
+	, m_SampleCount(other.m_SampleCount)
+	, m_ImGuiHandle(other.m_ImGuiHandle)
+	, m_OwnsSampler(other.m_OwnsSampler)
+{
+	other.m_Owner       = nullptr;
+	other.m_Image       = VK_NULL_HANDLE;
+	other.m_ImageView   = VK_NULL_HANDLE;
+	other.m_Memory      = VK_NULL_HANDLE;
+	other.m_Sampler     = VK_NULL_HANDLE;
+	other.m_Format      = VK_FORMAT_UNDEFINED;
+	other.m_SampleCount = VK_SAMPLE_COUNT_1_BIT;
+	other.m_ImGuiHandle = VK_NULL_HANDLE;
+	other.m_OwnsSampler = true;
+}
+
+vku::Texture& vku::Texture::operator=(Texture&& other) noexcept
+{
+	if (this != &other)
+	{
+		Reset();
+		m_Owner       = other.m_Owner;
+		m_Image       = other.m_Image;
+		m_ImageView   = other.m_ImageView;
+		m_Memory      = other.m_Memory;
+		m_Sampler     = other.m_Sampler;
+		m_Format      = other.m_Format;
+		m_SampleCount = other.m_SampleCount;
+		m_ImGuiHandle = other.m_ImGuiHandle;
+		m_OwnsSampler = other.m_OwnsSampler;
+		other.m_Owner       = nullptr;
+		other.m_Image       = VK_NULL_HANDLE;
+		other.m_ImageView   = VK_NULL_HANDLE;
+		other.m_Memory      = VK_NULL_HANDLE;
+		other.m_Sampler     = VK_NULL_HANDLE;
+		other.m_Format      = VK_FORMAT_UNDEFINED;
+		other.m_SampleCount = VK_SAMPLE_COUNT_1_BIT;
+		other.m_ImGuiHandle = VK_NULL_HANDLE;
+		other.m_OwnsSampler = true;
+	}
+	return *this;
+}
+
+vku::Texture::~Texture()
+{
+	Reset();
+}
+
+void vku::Texture::Reset()
+{
+	if (m_Image != VK_NULL_HANDLE || m_ImageView != VK_NULL_HANDLE || m_Memory != VK_NULL_HANDLE ||
+	    m_Sampler != VK_NULL_HANDLE)
+	{
+		VKU_ASSERT(m_Owner != nullptr, "Cannot destroy texture with no valid VkState owner");
+		if (m_Owner != nullptr)
+		{
+			// Shared samplers (e.g. engine-owned samplers) must not be destroyed here.
+			if (m_Sampler != VK_NULL_HANDLE && m_OwnsSampler)
+			{
+				vkDestroySampler(m_Owner->m_LogicalDevice, m_Sampler, nullptr);
+			}
+			if (m_ImageView != VK_NULL_HANDLE)
+			{
+				vkDestroyImageView(m_Owner->m_LogicalDevice, m_ImageView, nullptr);
+			}
+			if (m_Image != VK_NULL_HANDLE)
+			{
+				vkDestroyImage(m_Owner->m_LogicalDevice, m_Image, nullptr);
+			}
+			if (m_Memory != VK_NULL_HANDLE)
+			{
+				vkFreeMemory(m_Owner->m_LogicalDevice, m_Memory, nullptr);
+			}
+		}
+	}
+	m_Owner       = nullptr;
+	m_Image       = VK_NULL_HANDLE;
+	m_ImageView   = VK_NULL_HANDLE;
+	m_Memory      = VK_NULL_HANDLE;
+	m_Sampler     = VK_NULL_HANDLE;
+	m_Format      = VK_FORMAT_UNDEFINED;
+	m_SampleCount = VK_SAMPLE_COUNT_1_BIT;
+	m_ImGuiHandle = VK_NULL_HANDLE;
+	m_OwnsSampler = true;
+}
+
 void vku::Texture::Free(vku::VkState& vk)
 {
-	// do not need to destroy sampler.
-	if (m_Sampler != VK_NULL_HANDLE)
-	{
-		vkDestroySampler(vk.m_LogicalDevice, m_Sampler, nullptr);
-	}
-	vkDestroyImageView(vk.m_LogicalDevice, m_ImageView, nullptr);
-	vkDestroyImage(vk.m_LogicalDevice, m_Image, nullptr);
-	vkFreeMemory(vk.m_LogicalDevice, m_Memory, nullptr);
-	// TODO: Better solution for descriptor sets in ImGui, this currently leaks
-	if (vk.m_UseImGui && false)
-	{
-		ImGui_ImplVulkan_RemoveTexture(m_ImGuiHandle);
-	}
+	(void) vk;
+	VKU_ASSERT(m_Owner == &vk, "Texture freed with wrong or moved-from VkState");
+	Reset();
 }
 
 uint32_t vku::textures::GetFormatSize(VkFormat format)
@@ -470,7 +553,6 @@ void vku::textures::CreateTexture(VkState&        vk,
 	TransitionImageLayout(
 	        vk, image, format, mips, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
-	stagingBuffer.Free(vk);
 }
 
 void vku::textures::CreateTextureFromMemory(VkState&        vk,
@@ -536,7 +618,6 @@ void vku::textures::CreateTextureFromMemory(VkState&        vk,
 
 	TransitionImageLayout(
 	        vk, image, format, mips, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-	stagingBuffer.Free(vk);
 }
 
 void vku::textures::CreateTexture3DFromMemory(VkState&        vk,
@@ -601,7 +682,6 @@ void vku::textures::CreateTexture3DFromMemory(VkState&        vk,
 
 	TransitionImageLayout(
 	        vk, image, format, mips, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-	stagingBuffer.Free(vk);
 }
 
 void vku::textures::GenerateMips(VkState& vk,

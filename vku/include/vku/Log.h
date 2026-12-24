@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdio>
+#include <cstdlib>
 #include <format>
 #include <print>
 #include <string_view>
@@ -56,8 +57,26 @@ namespace vku::log
 	{
 		Write(Level::Error, category, fmt, std::forward<Args>(args)...);
 	}
+
+	inline void Assert(bool condition, const char* file, int line, std::string_view message = {})
+	{
+		if (!condition)
+		{
+			std::println(stderr, "vku : ASSERTION FAILED : {} ({}:{})", message, file, line);
+			std::fflush(stderr);
+			std::abort();
+		}
+	}
 }  // namespace vku::log
 
 #define VKU_LOG_INFO(...)  ::vku::log::Info("vku", __VA_ARGS__);
 #define VKU_LOG_WARN(...)  ::vku::log::Warning("vku", __VA_ARGS__);
 #define VKU_LOG_ERROR(...) ::vku::log::Error("vku", __VA_ARGS__);
+
+// Centralized assertion hook; swap the implementation here to change behavior.
+#if defined(NDEBUG)
+#define VKU_ASSERT(condition, ...) ((void) 0)
+#else
+#define VKU_ASSERT(condition, ...)                                                                                     \
+	::vku::log::Assert(static_cast<bool>(condition), __FILE__, __LINE__ __VA_OPT__(, ) __VA_ARGS__)
+#endif

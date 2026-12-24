@@ -115,6 +115,7 @@ class Texture
 public:
 	static Texture*       g_DefaultTexture;
 
+	VkState*              m_Owner       = nullptr;
 	VkImage               m_Image       = VK_NULL_HANDLE;
 	VkImageView           m_ImageView   = VK_NULL_HANDLE;
 	VkDeviceMemory        m_Memory      = VK_NULL_HANDLE;
@@ -122,24 +123,38 @@ public:
 	VkFormat              m_Format      = VK_FORMAT_UNDEFINED;
 	VkSampleCountFlagBits m_SampleCount = VK_SAMPLE_COUNT_1_BIT;
 	VkDescriptorSet       m_ImGuiHandle = VK_NULL_HANDLE;
+	bool                  m_OwnsSampler = true;
 
-	Texture()                           = default;
+	Texture() = default;
 
-	Texture(VkImage               image,
+	Texture(VkState&               vk,
+	        VkImage               image,
 	        VkImageView           imageView,
 	        VkDeviceMemory        memory,
 	        VkSampler             sampler,
 	        VkFormat              format,
 	        VkSampleCountFlagBits sampleCount,
-	        VkDescriptorSet       imguiHandle = VK_NULL_HANDLE)
-	    : m_Image(image)
+	        VkDescriptorSet       imguiHandle = VK_NULL_HANDLE,
+	        bool                  ownsSampler = true)
+	    : m_Owner(&vk)
+	    , m_Image(image)
 	    , m_ImageView(imageView)
 	    , m_Memory(memory)
 	    , m_Sampler(sampler)
 	    , m_Format(format)
 	    , m_SampleCount(sampleCount)
 	    , m_ImGuiHandle(imguiHandle)
+	    , m_OwnsSampler(ownsSampler)
 	{}
+
+	Texture(const Texture&)            = delete;
+	Texture& operator=(const Texture&) = delete;
+	Texture(Texture&& other) noexcept;
+	Texture& operator=(Texture&& other) noexcept;
+	~Texture();
+
+	void        Reset();
+	void        Free(VkState& vk);
 
 	static Texture CreateAttachment(vku::VkState&            vk,
 	                                uint32_t                 width,
@@ -169,7 +184,7 @@ public:
 			imguiTextureHandle = ImGui_ImplVulkan_AddTexture(sampler, imageView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 		}
 
-		return Texture(image, imageView, memory, sampler, format, sampleCount, imguiTextureHandle);
+		return Texture(vk, image, imageView, memory, sampler, format, sampleCount, imguiTextureHandle);
 	}
 
 	static Texture CreateTexture(vku::VkState&        vk,
@@ -194,7 +209,7 @@ public:
 			        ImGui_ImplVulkan_AddTexture(sampler, imageView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 		}
 
-		return Texture(image, imageView, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, imguiTextureHandle);
+		return Texture(vk, image, imageView, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, imguiTextureHandle);
 	}
 
 	static Texture CreateTextureFromMemory(vku::VkState&        vk,
@@ -220,7 +235,7 @@ public:
 			// VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 		}
 
-		return Texture(image, imageView, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, imguiTextureHandle);
+		return Texture(vk, image, imageView, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, imguiTextureHandle);
 	}
 
 	static Texture CreateTexture3DFromMemory(vku::VkState&        vk,
@@ -246,12 +261,10 @@ public:
 			// VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 		}
 
-		return Texture(image, imageView, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, imguiTextureHandle);
+		return Texture(vk, image, imageView, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, imguiTextureHandle);
 	}
 
 	static void InitDefaultTexture(vku::VkState& vk);
 	static void FreeDefaultTexture(vku::VkState& vk);
-
-	void        Free(vku::VkState& vk);
 };
 }  // namespace vku

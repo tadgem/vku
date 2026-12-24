@@ -29,7 +29,7 @@ VkPipelineVertexInputStateCreateInfo CreatePipelineVertexInputState(vku::VertexD
 	return vertexInputInfo;
 }
 
-VkPipelineInputAssemblyStateCreateInfo CreatePipelineInputAssemblyState(vku::RasterizationState& pipelineState)
+VkPipelineInputAssemblyStateCreateInfo CreatePipelineInputAssemblyState(const vku::RasterizationState& pipelineState)
 {
 	VkPipelineInputAssemblyStateCreateInfo inputAssemblyInfo{};
 	inputAssemblyInfo.sType                  = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
@@ -68,7 +68,7 @@ vku::VkViewportData CreateViewportData(VkExtent2D resolution, vku::Rasterization
 	return data;
 }
 
-VkPipelineRasterizationStateCreateInfo CreateRasterizationState(vku::RasterizationState rasterState)
+VkPipelineRasterizationStateCreateInfo CreateRasterizationState(const vku::RasterizationState& rasterState)
 {
 	VkPipelineRasterizationStateCreateInfo rasterizerInfo{};
 	rasterizerInfo.sType                   = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
@@ -91,7 +91,7 @@ VkPipelineRasterizationStateCreateInfo CreateRasterizationState(vku::Rasterizati
 	return rasterizerInfo;
 }
 
-VkPipelineMultisampleStateCreateInfo CreateMultiSampleInfo(vku::VkState& vk, vku::RasterizationState rasterState)
+VkPipelineMultisampleStateCreateInfo CreateMultiSampleInfo(vku::VkState& vk, const vku::RasterizationState& rasterState)
 {
 	VkSampleCountFlagBits sampleCount = VK_SAMPLE_COUNT_1_BIT;
 
@@ -194,7 +194,7 @@ vku::PipelineDynamicState CreateDynamicStateInfo(vku::IAllocator& alloc)
 	return dynamicState;
 }
 
-VkPipelineDepthStencilStateCreateInfo CreateDepthStencilState(vku::RasterizationState& rasterState)
+VkPipelineDepthStencilStateCreateInfo CreateDepthStencilState(const vku::RasterizationState& rasterState)
 {
 	VkPipelineDepthStencilStateCreateInfo depthStencil{};
 	depthStencil.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
@@ -214,7 +214,7 @@ VkPipelineDepthStencilStateCreateInfo CreateDepthStencilState(vku::Rasterization
 VkPipelineData CreateRasterPipeline(VkState&            vk,
                                     ShaderProgram&      shader,
                                     VertexDescription&  vertexDescription,
-                                    RasterizationState& rasterState,
+                                    const RasterizationState& rasterState,
                                     VkRenderPass&       pipelineRenderPass,
                                     VkExtent2D          resolution,
                                     uint32_t            colorAttachmentCount)
@@ -277,13 +277,13 @@ VkPipelineData CreateRasterPipeline(VkState&            vk,
 	// vkDestroyShaderModule(vk.m_LogicalDevice, vertShaderModule, nullptr);
 	// vkDestroyShaderModule(vk.m_LogicalDevice, fragShaderModule, nullptr);
 
-	return {pipeline, pipelineLayout};
+	return {vk, pipeline, pipelineLayout};
 }
 
 VkPipelineData CreateRasterPipeline(VkState&                 vk,
                                     ShaderProgram&           shader,
                                     VertexDescription&       vertexDescription,
-                                    RasterizationState&      rasterState,
+                                    const RasterizationState& rasterState,
                                     VkRenderPass&            pipelineRenderPass,
                                     VkExtent2D               resolution,
                                     PipelineAttachmentState& attachmentState)
@@ -344,7 +344,7 @@ VkPipelineData CreateRasterPipeline(VkState&                 vk,
 	// vkDestroyShaderModule(vk.m_LogicalDevice, vertShaderModule, nullptr);
 	// vkDestroyShaderModule(vk.m_LogicalDevice, fragShaderModule, nullptr);
 
-	return {pipeline, pipelineLayout};
+	return {vk, pipeline, pipelineLayout};
 }
 
 VkPipelineData CreateComputePipeline(VkState& vk, StageBinary& comp, VkDescriptorSetLayout& descriptorSetLayout)
@@ -361,7 +361,7 @@ VkPipelineData CreateComputePipeline(VkState& vk, StageBinary& comp, VkDescripto
 	{
 		VKU_LOG_ERROR("failed to create compute pipeline layout!");
 		// vkDestroyShaderModule(vk.m_LogicalDevice, compStage, nullptr);
-		return {VK_NULL_HANDLE, VK_NULL_HANDLE};
+		return {};
 	}
 
 	VkPipelineShaderStageCreateInfo compShaderStageInfo{};
@@ -383,17 +383,17 @@ VkPipelineData CreateComputePipeline(VkState& vk, StageBinary& comp, VkDescripto
 		VKU_LOG_ERROR("failed to create compute pipeline!");
 		// vkDestroyShaderModule(vk.m_LogicalDevice, compStage, nullptr);
 		vkDestroyPipelineLayout(vk.m_LogicalDevice, pipelineLayout, nullptr);
-		return {VK_NULL_HANDLE, VK_NULL_HANDLE};
+		return {};
 	}
 
 	// vkDestroyShaderModule(vk.m_LogicalDevice, compStage, nullptr);
-	return {pipeline, pipelineLayout};
+	return {vk, pipeline, pipelineLayout};
 }
 
 VkPipelineData CreateDynamicRasterPipeline(VkState&            vk,
                                            ShaderProgram&      shader,
                                            VertexDescription&  vertexDescription,
-                                           RasterizationState& rasterState,
+                                           const RasterizationState& rasterState,
                                            VkExtent2D          resolution,
                                            VkFormat*           colourAttachments,
                                            uint32_t            colourAttachmentCount)
@@ -472,13 +472,13 @@ VkPipelineData CreateDynamicRasterPipeline(VkState&            vk,
 	// vkDestroyShaderModule(vk.m_LogicalDevice, vertShaderModule, nullptr);
 	// vkDestroyShaderModule(vk.m_LogicalDevice, fragShaderModule, nullptr);
 
-	return {pipeline, pipelineLayout};
+	return {vk, pipeline, pipelineLayout};
 }
 
 VkPipelineData CreateDynamicRasterPipeline(VkState&                 vk,
                                            ShaderProgram&           shader,
                                            VertexDescription&       vertexDescription,
-                                           RasterizationState&      rasterState,
+                                           const RasterizationState& rasterState,
                                            VkExtent2D               resolution,
                                            VkFormat*                colourAttachments,
                                            uint32_t                 colourAttachmentCount,
@@ -554,6 +554,6 @@ VkPipelineData CreateDynamicRasterPipeline(VkState&                 vk,
 	// vkDestroyShaderModule(vk.m_LogicalDevice, vertShaderModule, nullptr);
 	// vkDestroyShaderModule(vk.m_LogicalDevice, fragShaderModule, nullptr);
 
-	return {pipeline, pipelineLayout};
+	return {vk, pipeline, pipelineLayout};
 }
 }  // namespace vku::pipelines
