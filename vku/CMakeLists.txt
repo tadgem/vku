@@ -36,6 +36,22 @@ add_library(${PROJECT_NAME}
         ${VKU_SRCS}
 )
 
+if (COMMAND set_warnings_as_errors)
+    set_warnings_as_errors(${PROJECT_NAME})
+    if (COMMAND suppress_warnings_as_errors_sources)
+        suppress_warnings_as_errors_sources(
+                src/ThirdParty/spirv_reflect.c
+                src/ThirdParty/nanovg.c
+                ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp
+                ${IMGUI_DIR}/imgui_draw.cpp
+                ${IMGUI_DIR}/imgui_tables.cpp
+                ${IMGUI_DIR}/imgui_widgets.cpp
+                ${IMGUI_DIR}/imgui.cpp
+                src/Im3D/im3d.cpp
+        )
+    endif ()
+endif ()
+
 set(VKU_INCLUDES
         ${GLM_INCLUDES}
         ${SHADERC_INCLUDES}
@@ -46,7 +62,15 @@ set(VKU_INCLUDES
         ${CMAKE_CURRENT_SOURCE_DIR}/include/ThirdParty
         CACHE INTERNAL "")
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${VKU_INCLUDES})
+target_include_directories(${PROJECT_NAME} PUBLIC
+        ${GLM_INCLUDES}
+        ${SHADERC_INCLUDES}
+        ${SHADERC_UTIL_INCLUDES}
+        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC
+        ${IMGUI_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/Im3D
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/ThirdParty)
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC IMGUI_IMPL_VULKAN_USE_VOLK)
 

@@ -71,12 +71,12 @@ static auto reflect_descriptor_info = [](vku::ShaderStage& stage, vku::Material&
 };
 
 vku::Material::Material(IAllocator& alloc)
-    : m_DescriptorSets(alloc)
+    : m_ShaderName(alloc)
+    , m_DescriptorSets(alloc)
     , m_PushConstants(alloc)
     , m_ShaderBuffers(alloc)
-    , m_Samplers(alloc)
     , m_UniformBufferAccessors(alloc)
-    , m_ShaderName(alloc)
+    , m_Samplers(alloc)
 {}
 
 vku::Material::ShaderBufferBindingData::ShaderBufferBindingData(uint32_t                    set,
@@ -84,7 +84,7 @@ vku::Material::ShaderBufferBindingData::ShaderBufferBindingData(uint32_t        
                                                                 VkDeviceSize                size,
                                                                 Buffer::BufferType          bufferType,
                                                                 vku::ShaderBufferFrameData& buffer)
-    : m_Binding(set, binding, size), m_BufferType(bufferType), m_Buffer(buffer)
+    : m_Binding(set, binding, size), m_Buffer(buffer), m_BufferType(bufferType)
 {}
 
 bool vku::Material::ShaderBufferBindingData::Ready()
@@ -162,7 +162,7 @@ void vku::Material::UpdateDescriptors(VkState& vk)
 			descriptorWrites.push_back(write);
 			k++;
 		}
-		for (int j = 0; j < imageWriteInfos.size(); j++)
+		for (size_t j = 0; j < imageWriteInfos.size(); j++)
 		{
 			VkWriteDescriptorSet write{};
 			write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;

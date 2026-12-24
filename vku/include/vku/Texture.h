@@ -102,6 +102,7 @@ inline static void ResolveResolutionScale(ResolutionScale scale,
 		case ResolutionScale::Quarter:
 			outWidth  = inWidth / 4;
 			outHeight = inHeight / 4;
+			return;
 		case ResolutionScale::Eighth:
 			outWidth  = inWidth / 8;
 			outHeight = inHeight / 8;

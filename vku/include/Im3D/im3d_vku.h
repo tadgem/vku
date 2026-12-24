@@ -2,10 +2,14 @@
 
 #include "vku/Material.h"
 #include "vku/Shader.h"
+#ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable : 4324)
+#endif
 #include "Im3D/im3d.h"
+#ifdef _MSC_VER
 #pragma warning(pop)
+#endif
 #include "glm/glm.hpp"
 
 namespace vku

@@ -1,5 +1,5 @@
 #pragma once
-#include "ThirdParty/spirv_reflect.h"
+#include "spirv_reflect.h"
 #include "vku/Structs.h"
 
 namespace vku

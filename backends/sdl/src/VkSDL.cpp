@@ -5,7 +5,7 @@
 #include "backends/imgui_impl_sdl3.h"
 #include "backends/imgui_impl_vulkan.h"
 #include "SDL3/SDL_vulkan.h"
-#include "ThirdParty/nanovg.h"
+#include "nanovg.h"
 #include "vku/Init.h"
 #include "vku/Log.h"
 #include "vku/Submission.h"
@@ -120,13 +120,13 @@ void vku::VkSDL::PostFrame(VkState& vk)
 
 void vku::VkSDL::InitImGuiBackend(VkState& vk)
 {
-	vk;
+	(void) vk;
 	ImGui_ImplSDL3_InitForVulkan(m_SdlHandle->m_SdlWindow);
 }
 
 void vku::VkSDL::CleanupImGuiBackend(VkState& vk)
 {
-	vk;
+	(void) vk;
 	ImGui_ImplSDL3_Shutdown();
 }
 
@@ -156,8 +156,8 @@ void vku::VkSDL::Run(VkState& vk, std::function<void()> callback)
 
 VkExtent2D vku::VkSDL::GetSurfaceExtent(VkState& vk, VkSurfaceCapabilitiesKHR surface)
 {
-	vk;
-	surface;
+	(void) vk;
+	(void) surface;
 	SDL_DisplayID   id          = SDL_GetPrimaryDisplay();
 	SDL_DisplayMode displayMode = *SDL_GetCurrentDisplayMode(id);
 	int w, h;
@@ -180,7 +180,7 @@ VkExtent2D vku::VkSDL::GetSurfaceExtent(VkState& vk, VkSurfaceCapabilitiesKHR su
 
 VkExtent2D vku::VkSDL::GetMaxFramebufferResolution(VkState& vk)
 {
-	vk;
+	(void) vk;
 	int            numDisplays = 0;
 	SDL_DisplayID* ids         = SDL_GetDisplays(&numDisplays);
 	VkExtent2D     res{};

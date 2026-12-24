@@ -2,13 +2,17 @@
 
 #define VK_NO_PROTOTYPES
 #include "volk.h"
+#ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable : 4100)
 #pragma warning(disable : 4189)
 #pragma warning(disable : 4324)
 #pragma warning(disable : 4505)
-#include "ThirdParty/VulkanMemoryAllocator.h"
+#endif
+#include "VulkanMemoryAllocator.h"
+#ifdef _MSC_VER
 #pragma warning(pop)
+#endif
 
 #include "glm/glm.hpp"
 #include "vku/Alias.h"
@@ -433,13 +437,13 @@ struct VkState
 	    , m_FrameInFlightFences(alloc)
 	    , m_ImagesInFlightFences(alloc)
 	    , m_ComputeInFlightFences(alloc)
+	    , m_QueueFamilyIndices(alloc)
 	    , m_SwapChainImages(alloc)
 	    , m_SwapChainImageViews(alloc)
 	    , m_SwapChainFramebuffers(alloc)
 	    , m_GraphicsCommandBuffers(alloc)
 	    , m_ComputeCommandBuffers(alloc)
 	    , m_DesiredDeviceExtensions(alloc)
-	    , m_QueueFamilyIndices(alloc)
 	    , m_AppName(alloc)
 	{}
 };

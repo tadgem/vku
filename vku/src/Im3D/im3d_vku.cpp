@@ -1,12 +1,12 @@
-#include "Im3D/im3d_vku.h"
+#include "im3d_vku.h"
 
-#include "Im3D/im3d_math.h"
-#include "Im3D/shaders/im3d_lines.frag.spv.h"
-#include "Im3D/shaders/im3d_lines.vert.spv.h"
-#include "Im3D/shaders/im3d_points.frag.spv.h"
-#include "Im3D/shaders/im3d_points.vert.spv.h"
-#include "Im3D/shaders/im3d_tris.frag.spv.h"
-#include "Im3D/shaders/im3d_tris.vert.spv.h"
+#include "im3d_math.h"
+#include "shaders/im3d_lines.frag.spv.h"
+#include "shaders/im3d_lines.vert.spv.h"
+#include "shaders/im3d_points.frag.spv.h"
+#include "shaders/im3d_points.vert.spv.h"
+#include "shaders/im3d_tris.frag.spv.h"
+#include "shaders/im3d_tris.vert.spv.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "vku/Buffer.h"
@@ -154,7 +154,15 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material, points_material, lines_material, tris_pipeline, points_pipeline, lines_pipeline};
+	return {tris_material,
+	        points_material,
+	        lines_material,
+	        tris_pipeline,
+	        points_pipeline,
+	        lines_pipeline,
+	        {},
+	        {},
+	        {}};
 }
 
 VkuIm3dViewState AddIm3dForGBuffer(VkState& vk, VkuIm3dState& state)
@@ -208,7 +216,15 @@ VkuIm3dViewState AddIm3dForGBuffer(VkState& vk, VkuIm3dState& state)
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material, points_material, lines_material, tris_pipeline, points_pipeline, lines_pipeline};
+	return {tris_material,
+	        points_material,
+	        lines_material,
+	        tris_pipeline,
+	        points_pipeline,
+	        lines_pipeline,
+	        {},
+	        {},
+	        {}};
 }
 
 VkuIm3dViewState AddIm3dForDeferredLightPass(VkState& vk, VkuIm3dState& state, VkFormat format)
@@ -262,7 +278,15 @@ VkuIm3dViewState AddIm3dForDeferredLightPass(VkState& vk, VkuIm3dState& state, V
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material, points_material, lines_material, tris_pipeline, points_pipeline, lines_pipeline};
+	return {tris_material,
+	        points_material,
+	        lines_material,
+	        tris_pipeline,
+	        points_pipeline,
+	        lines_pipeline,
+	        {},
+	        {},
+	        {}};
 }
 
 VkuIm3dViewState AddIm3dForGBufferRenderPass(VkState& vk, VkuIm3dState& state, VkRenderPass gbufferRenderPass)
@@ -311,7 +335,15 @@ VkuIm3dViewState AddIm3dForGBufferRenderPass(VkState& vk, VkuIm3dState& state, V
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material, points_material, lines_material, tris_pipeline, points_pipeline, lines_pipeline};
+	return {tris_material,
+	        points_material,
+	        lines_material,
+	        tris_pipeline,
+	        points_pipeline,
+	        lines_pipeline,
+	        {},
+	        {},
+	        {}};
 }
 
 VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool enableDynamicRendering)
@@ -398,7 +430,15 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
-	return {tris_material, points_material, lines_material, tris_pipeline, points_pipeline, lines_pipeline};
+	return {tris_material,
+	        points_material,
+	        lines_material,
+	        tris_pipeline,
+	        points_pipeline,
+	        lines_pipeline,
+	        {},
+	        {},
+	        {}};
 }
 
 void FreeIm3dViewport(VkState& vk, VkuIm3dViewState& viewState)

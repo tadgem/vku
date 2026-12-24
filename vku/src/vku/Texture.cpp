@@ -1,6 +1,6 @@
 #include "vku/Texture.h"
 
-#include "ThirdParty/stb_image.h"
+#include "stb_image.h"
 #include "vku/Buffer.h"
 #include "vku/Commands.h"
 #include "vku/Utils.h"
@@ -844,5 +844,5 @@ void vku::textures::CreateFramebuffer(vku::VkState&             vk,
 	framebufferCreateInfo.height          = extent.height;
 	framebufferCreateInfo.width           = extent.width;
 
-	VK_CHECK(vkCreateFramebuffer(vk.m_LogicalDevice, &framebufferCreateInfo, nullptr, &framebuffer) != VK_SUCCESS)
+	VK_CHECK(vkCreateFramebuffer(vk.m_LogicalDevice, &framebufferCreateInfo, nullptr, &framebuffer))
 }

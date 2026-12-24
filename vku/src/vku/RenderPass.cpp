@@ -25,7 +25,7 @@ void vku::render_passes::CreateRenderPass(VkState&                         vk,
 	uint32_t                              attachmentCount = 0;
 
 	VkAttachmentReference                 colorAttachmentReference{};
-	for (auto i = 0; i < colourAttachments.size(); i++)
+	for (size_t i = 0; i < colourAttachments.size(); i++)
 	{
 		attachments.push_back(colourAttachments[i]);
 		attachments.back().loadOp           = attachmentLoadOp;
@@ -46,7 +46,7 @@ void vku::render_passes::CreateRenderPass(VkState&                         vk,
 	}
 
 	VkAttachmentReference colorAttachmentResolveReference{};
-	for (auto i = 0; i < resolveAttachments.size(); i++)
+	for (size_t i = 0; i < resolveAttachments.size(); i++)
 	{
 		attachments.push_back(resolveAttachments[i]);
 		colorAttachmentResolveReference.attachment = attachmentCount++;

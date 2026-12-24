@@ -13,5 +13,12 @@ set(VKU_SDL_INCLUDES ${VKU_INCLUDES} ${CMAKE_CURRENT_SOURCE_DIR}/include ${SDL_I
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${VKU_SDL_INCLUDES})
 
+if (COMMAND set_warnings_as_errors)
+    set_warnings_as_errors(${PROJECT_NAME})
+    if (COMMAND suppress_warnings_as_errors_sources)
+        suppress_warnings_as_errors_sources(${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp)
+    endif ()
+endif ()
+
 target_link_libraries(${PROJECT_NAME} SDL3-static vku)
 

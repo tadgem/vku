@@ -1,6 +1,6 @@
 #include "vku/Commands.h"
 
-#include "ThirdParty/nanovg.h"
+#include "nanovg.h"
 #include "vku/Log.h"
 #include "vku/Macros.h"
 

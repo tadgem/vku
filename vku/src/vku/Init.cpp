@@ -1,15 +1,15 @@
 #define VMA_IMPLEMENTATION
 #include "vku/Init.h"
 
-#include "ThirdParty/FunnelSansTTF.h"
-#include "ThirdParty/stb_image.h"
+#include "FunnelSansTTF.h"
+#include "stb_image.h"
 #include "vku/Log.h"
 #include "vku/Macros.h"
 #include "vku/RenderPass.h"
 #include "vku/Texture.h"
 #include "vku/Utils.h"
 #define NANOVG_VULKAN_IMPLEMENTATION
-#include "ThirdParty/nanovg_vk.h"
+#include "nanovg_vk.h"
 #include "vku/Commands.h"
 
 static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityFlagBitsEXT      messageSeverity,
@@ -17,7 +17,7 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityF
                                                     const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
                                                     void*                                       pUserData)
 {
-	pUserData;
+	(void) pUserData;
 	if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
 	{
 		VKU_LOG_WARN("VL: %ull : %s", messageType, pCallbackData->pMessage);
@@ -175,7 +175,7 @@ void vku::init::ListDeviceExtensions(VkState& vk, VkPhysicalDevice physicalDevic
 	VkPhysicalDeviceProperties    deviceProperties{};
 	vkGetPhysicalDeviceProperties(physicalDevice, &deviceProperties);
 	VKU_LOG_INFO("Selected device %s supports the following extensions:", &deviceProperties.deviceName[0]);
-	for (int i = 0; i < extensions.size(); i++)
+	for (size_t i = 0; i < extensions.size(); i++)
 	{
 		VKU_LOG_INFO("    - %s", &extensions[i].extensionName[0]);
 	}
@@ -325,11 +325,6 @@ void vku::init::InitImGui(VkState& vk)
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 
-	auto style                        = ImGui::GetStyle();
-	style.Colors[ImGuiCol_FrameBg].w  = 1.0f;
-	style.Colors[ImGuiCol_WindowBg].w = 1.0f;
-	style.Colors[ImGuiCol_ChildBg].w  = 1.0f;
-
 	// TODO : Reinit imgui backend on backend refactor
 	vk.m_Backend->InitImGuiBackend(vk);
 	if (vk.m_ImGuiDescriptorPool == VK_NULL_HANDLE)
@@ -363,7 +358,7 @@ void vku::init::InitImGui(VkState& vk)
 
 void vku::init::InitNanoVG(VkState& vk)
 {
-	VKNVGCreateInfo nvgCreateInfo        = {0};
+	VKNVGCreateInfo nvgCreateInfo        = {};
 	nvgCreateInfo.device                 = vk.m_LogicalDevice;
 	nvgCreateInfo.gpu                    = vk.m_PhysicalDevice;
 	nvgCreateInfo.renderpass             = vk.m_SwapchainImageRenderPass;
@@ -436,7 +431,7 @@ void vku::init::CreateInstance(VkState& vk)
 			VKU_LOG_INFO("   - %s", &extension.extensionName[0]);
 		}
 		bool shouldAdd = true;
-		for (int i = 0; i < extensionNames.size(); i++)
+		for (size_t i = 0; i < extensionNames.size(); i++)
 		{
 			if (extensionNames[i] == extension.extensionName)
 			{
@@ -444,7 +439,7 @@ void vku::init::CreateInstance(VkState& vk)
 			}
 		}
 
-		if (shouldAdd && extension.extensionName != NULL)
+		if (shouldAdd)
 		{
 			extensionNames.push_back(extension.extensionName);
 		}
@@ -552,7 +547,7 @@ vku::QueueFamilyIndices vku::init::FindQueueFamilies(VkState& vk, VkPhysicalDevi
 	queueFamilyProperties.resize(queueFamilyCount);
 	vkGetPhysicalDeviceQueueFamilyProperties(m_PhysicalDevice, &queueFamilyCount, queueFamilyProperties.data());
 
-	for (int i = 0; i < queueFamilyProperties.size(); i++)
+	for (size_t i = 0; i < queueFamilyProperties.size(); i++)
 	{
 		if (queueFamilyProperties[i].queueFlags & VK_QUEUE_GRAPHICS_BIT &&
 		    queueFamilyProperties[i].queueFlags & VK_QUEUE_COMPUTE_BIT)
@@ -661,7 +656,7 @@ void vku::init::PickPhysicalDevice(VkState& vk)
 	VkPhysicalDevice physicalDeviceCandidate = VK_NULL_HANDLE;
 	uint32_t         bestScore               = 0;
 
-	for (int i = 0; i < physicalDevices.size(); i++)
+	for (size_t i = 0; i < physicalDevices.size(); i++)
 	{
 		uint32_t score = AssessDeviceSuitability(physicalDevices[i]);
 		if (IsDeviceSuitable(vk, physicalDevices[i]) && score > bestScore)
@@ -961,11 +956,11 @@ void vku::init::CreateSwapChainImageViews(VkState& vk)
 
 void vku::init::CleanupSwapChain(VkState& vk)
 {
-	for (int i = 0; i < vk.m_SwapChainFramebuffers.size(); i++)
+	for (size_t i = 0; i < vk.m_SwapChainFramebuffers.size(); i++)
 	{
 		vkDestroyFramebuffer(vk.m_LogicalDevice, vk.m_SwapChainFramebuffers[i], nullptr);
 	}
-	for (int i = 0; i < vk.m_SwapChainImageViews.size(); i++)
+	for (size_t i = 0; i < vk.m_SwapChainImageViews.size(); i++)
 	{
 		vkDestroyImageView(vk.m_LogicalDevice, vk.m_SwapChainImageViews[i], nullptr);
 	}

@@ -14,7 +14,7 @@ namespace descriptor
 		STLAllocator<VkDescriptorSetLayoutBinding> a(alloc);
 		Vector<VkDescriptorSetLayoutBinding>       clean(a);
 
-		for (int k = 0; k < arr.size(); k++)
+		for (size_t k = 0; k < arr.size(); k++)
 		{
 			auto& layoutSetData = arr[k];
 			if (clean.empty())

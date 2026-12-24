@@ -41,7 +41,7 @@ void vku::Buffer::Free(vku::VkState& vk)
 }
 
 vku::Buffer::Buffer(const BufferStorageType& bufferType, VkBuffer buf, VmaAllocation alloc, VkDeviceSize size)
-    : m_Type(bufferType), m_GpuBuffer(buf), m_GpuMemory(alloc), m_Size(size)
+    : m_GpuBuffer(buf), m_GpuMemory(alloc), m_Size(size), m_Type(bufferType)
 {}
 
 void vku::MappedBuffer::Map(VkState& vk)
