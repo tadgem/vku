@@ -7,7 +7,7 @@ namespace vku
 {
 namespace textures
 {
-	uint32_t GetFormatSize(VkFormat format);
+	[[nodiscard]] uint32_t GetFormatSize(VkFormat format);
 	void CreateImage(VkState&              vk,
 	                 uint32_t              width,
 	                 uint32_t              height,

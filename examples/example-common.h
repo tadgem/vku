@@ -15,15 +15,6 @@
 #include "glm/gtc/quaternion.hpp"
 #include "volk.h"
 
-inline void vku_internal_printf(const char* fmt, ...)
-{
-	va_list args;
-	va_start(args, fmt);
-	vprintf(fmt, args);
-	va_end(args);
-	fflush(NULL);
-}
-
 glm::vec3 CalculateVec3Radians(glm::vec3 eulerDegrees)
 {
 	return glm::vec3(glm::radians(eulerDegrees.x), glm::radians(eulerDegrees.y), glm::radians(eulerDegrees.z));
@@ -231,7 +222,7 @@ void ProcessMesh(vku::VkState& vk, Model& model, aiMesh* mesh, aiNode* node, con
 			aiFace currentFace = mesh->mFaces[i];
 			if (currentFace.mNumIndices != 3)
 			{
-				VKU_LOG_ERR(
+				VKU_LOG_ERROR(
 				        "Attempting to import a mesh with non triangular face "
 				        "structure! cannot load this mesh.");
 				return;
@@ -316,7 +307,7 @@ void ProcessMeshWithNormals(vku::VkState& vk, Model& model, aiMesh* mesh, aiNode
 			aiFace currentFace = mesh->mFaces[i];
 			if (currentFace.mNumIndices != 3)
 			{
-				VKU_LOG_ERR(
+				VKU_LOG_ERROR(
 				        "Attempting to import a mesh with non triangular face "
 				        "structure! cannot load this mesh.");
 				return;
@@ -380,7 +371,7 @@ void LoadModelAssimp(vku::VkState& vk, Model& model, const char* path, bool with
 	//
 	if (scene == nullptr)
 	{
-		VKU_LOG_ERR("AssimpModelAssetFactory : Failed to load asset at path : %s", path);
+		VKU_LOG_ERROR("AssimpModelAssetFactory : Failed to load asset at path : {}", path);
 		return;
 	}
 	ProcessNode(vk, model, scene->mRootNode, scene, withNormals);

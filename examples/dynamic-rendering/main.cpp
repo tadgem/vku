@@ -578,8 +578,8 @@ int main()
 	bool    enableMSAA = false;
 	VkState vk         = init::Create<VkSDL>("Dynamic Rendering", 1920, 1080, enableMSAA);
 
-	VKU_LOG_INFO("vkCmdBeginRenderingKHR : address : %ull", (void*) *vkCmdBeginRenderingKHR);
-	VKU_LOG_INFO("vkCmdEndRenderingKHR : address : %ull", (void*) *vkCmdEndRenderingKHR);
+	VKU_LOG_INFO("vkCmdBeginRenderingKHR : address : {}", static_cast<const void*>(*vkCmdBeginRenderingKHR));
+	VKU_LOG_INFO("vkCmdEndRenderingKHR : address : {}", static_cast<const void*>(*vkCmdEndRenderingKHR));
 
 	auto              im3dState = LoadIm3D(vk);
 

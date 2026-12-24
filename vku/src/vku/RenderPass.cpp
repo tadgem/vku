@@ -88,7 +88,7 @@ void vku::render_passes::CreateRenderPass(VkState&                         vk,
 
 	if (vkCreateRenderPass(vk.m_LogicalDevice, &createInfo, nullptr, &renderPass) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to create Render Pass!");
+		VKU_LOG_ERROR("Failed to create Render Pass!");
 		std::cerr << "Failed to create Render Pass!" << std::endl;
 	}
 }

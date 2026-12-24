@@ -228,7 +228,7 @@ namespace descriptor
 
 		if (result != SPV_REFLECT_RESULT_SUCCESS)
 		{
-			VKU_LOG_ERR("Descriptor.cpp : Failed to reflect descriptor set layouts.");
+			VKU_LOG_ERROR("Descriptor.cpp : Failed to reflect descriptor set layouts.");
 			return Vector<DescriptorSetLayoutData>(dsld_alloc);
 		}
 		uint32_t descriptorSetCount = 0;
@@ -325,7 +325,7 @@ namespace descriptor
 
 		if (result != SPV_REFLECT_RESULT_SUCCESS)
 		{
-			VKU_LOG_ERR(
+			VKU_LOG_ERROR(
 			        "Descriptor.cpp : Failed to reflect push constants from shader "
 			        "binary.");
 			return Vector<PushConstantBlock>(pcba);

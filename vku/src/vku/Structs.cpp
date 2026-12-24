@@ -3,7 +3,7 @@
 #include "vku/Log.h"
 #include "vku/Macros.h"
 
-bool vku::QueueFamilyIndices::IsComplete()
+bool vku::QueueFamilyIndices::IsComplete() const
 {
 	bool foundGraphicsQueue = m_QueueFamilies.find(QueueFamilyType::GraphicsAndCompute) != m_QueueFamilies.end();
 	bool foundPresentQueue  = m_QueueFamilies.find(QueueFamilyType::Present) != m_QueueFamilies.end();
@@ -53,22 +53,22 @@ vku::MappedBuffer::MappedBuffer(Buffer& buf)
     : Buffer(Buffer::BufferStorageType::Mapped, buf.m_GpuBuffer, buf.m_GpuMemory, buf.m_Size), m_MappedAddr(nullptr)
 {}
 
-bool vku::ShaderBufferFrameData::CanSet(uint32_t frameIndex)
+bool vku::ShaderBufferFrameData::CanSet(uint32_t frameIndex) const
 {
 	if (!Ready())
 	{
-		VKU_LOG_ERR("Buffer has not beed set or allocated");
+		VKU_LOG_ERROR("Buffer has not beed set or allocated");
 		return false;
 	}
 	if (m_UniformBuffers[frameIndex]->m_Type != Buffer::BufferStorageType::Mapped)
 	{
-		VKU_LOG_ERR("Attempting to set data for non mapped buffer");
+		VKU_LOG_ERROR("Attempting to set data for non mapped buffer");
 		return false;
 	}
 	return true;
 }
 
-bool vku::ShaderBufferFrameData::Ready()
+bool vku::ShaderBufferFrameData::Ready() const
 {
 	bool ready = true;
 	for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)

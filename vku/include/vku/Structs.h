@@ -171,8 +171,8 @@ struct ShaderBufferFrameData
 	Array<RefCntPtr<Buffer>, MAX_FRAMES_IN_FLIGHT> m_UniformBuffers;
 	ShaderBufferFrameData() = default;
 
-	bool Ready();
-	bool CanSet(uint32_t frameIndex);
+	[[nodiscard]] bool Ready() const;
+	[[nodiscard]] bool CanSet(uint32_t frameIndex) const;
 
 	template <typename _Ty>
 	void SetMemory(uint32_t frameIndex, const _Ty* start, uint64_t count)
@@ -307,7 +307,7 @@ struct QueueFamilyIndices
 
 	QueueFamilyIndices(IAllocator& alloc);
 
-	bool IsComplete();
+	[[nodiscard]] bool IsComplete() const;
 };
 
 struct SwapChainSupportDetais

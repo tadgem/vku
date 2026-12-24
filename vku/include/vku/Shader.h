@@ -116,8 +116,8 @@ struct ShaderProgram
 
 	void                        Free(VkState& vk);
 	void                        BuildPushConstantRanges();
-	uint32_t                    GetPushConstantRangeCount();
-	VkPipelineLayoutCreateInfo  GetPipelineLayoutCreateInfo();
+	[[nodiscard]] uint32_t                   GetPushConstantRangeCount() const;
+	[[nodiscard]] VkPipelineLayoutCreateInfo GetPipelineLayoutCreateInfo() const;
 
 	static ShaderProgram        CreateGraphics(VkState& vk, ShaderStage& vert, ShaderStage& frag)
 	{

@@ -566,7 +566,7 @@ void DrawIm3d(VkState&          vk,
 				primVertexCount = 1;
 				break;
 			default:
-				VKU_LOG_ERR("Im3d: unknown primitive type");
+				VKU_LOG_ERROR("Im3d: unknown primitive type");
 				return;
 		}
 

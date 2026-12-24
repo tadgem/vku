@@ -3,51 +3,34 @@ project(vku)
 set(CMAKE_CXX_STANDARD 23)
 option(VKU_RT_SHADER_COMPILATION "Enable Runtime Shader Compilation" TRUE)
 
-set(VKU_SRCS
-        src/vku/Texture.cpp
-        src/vku/Framebuffer.cpp
-        src/vku/Mesh.cpp
-        src/vku/Material.cpp
-        src/vku/Shader.cpp
-        src/vku/Structs.cpp
-        src/vku/DescriptorSetAllocator.cpp
-        src/vku/Pipeline.cpp
-        src/vku/Buffer.cpp
-        src/vku/Commands.cpp
-        src/vku/Utils.cpp
-        src/vku/Init.cpp
-        src/vku/Descriptor.cpp
-        src/vku/RenderPass.cpp
-        src/vku/Submission.cpp
-        src/vku/Sync.cpp
-        src/vku/Debug.cpp
-        src/ThirdParty/spirv_reflect.c
-        src/ThirdParty/nanovg.c
+file(GLOB_RECURSE VKU_LIBRARY_SOURCES CONFIGURE_DEPENDS
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/vku/*.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Im3D/*.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ThirdParty/*.c
+)
+file(GLOB_RECURSE VKU_THIRD_PARTY_SOURCES CONFIGURE_DEPENDS
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ThirdParty/*.c
+)
+set(VKU_EXTERNAL_SOURCES
         ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp
         ${IMGUI_DIR}/imgui_draw.cpp
         ${IMGUI_DIR}/imgui_tables.cpp
         ${IMGUI_DIR}/imgui_widgets.cpp
         ${IMGUI_DIR}/imgui.cpp
-        src/Im3D/im3d.cpp
-        src/Im3D/im3d_vku.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Im3D/im3d.cpp
 )
 
 add_library(${PROJECT_NAME}
-        ${VKU_SRCS}
+        ${VKU_LIBRARY_SOURCES}
+        ${VKU_EXTERNAL_SOURCES}
 )
 
 if (COMMAND set_warnings_as_errors)
     set_warnings_as_errors(${PROJECT_NAME})
     if (COMMAND suppress_warnings_as_errors_sources)
         suppress_warnings_as_errors_sources(
-                src/ThirdParty/spirv_reflect.c
-                src/ThirdParty/nanovg.c
-                ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp
-                ${IMGUI_DIR}/imgui_draw.cpp
-                ${IMGUI_DIR}/imgui_tables.cpp
-                ${IMGUI_DIR}/imgui_widgets.cpp
-                ${IMGUI_DIR}/imgui.cpp
-                src/Im3D/im3d.cpp
+                ${VKU_THIRD_PARTY_SOURCES}
+                ${VKU_EXTERNAL_SOURCES}
         )
     endif ()
 endif ()

@@ -147,7 +147,7 @@ int main()
 
 	if (!m.SetSampler(vk, "texSampler", model.m_Materials.front().m_Diffuse))
 	{
-		VKU_LOG_ERR("Failed to set diffuse texture for forward lighting shader");
+		VKU_LOG_ERROR("Failed to set diffuse texture for forward lighting shader");
 	}
 
 	while (vk.m_ShouldRun)

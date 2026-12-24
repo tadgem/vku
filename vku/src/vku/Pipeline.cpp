@@ -359,7 +359,7 @@ VkPipelineData CreateComputePipeline(VkState& vk, StageBinary& comp, VkDescripto
 	VkPipelineLayout pipelineLayout;
 	if (vkCreatePipelineLayout(vk.m_LogicalDevice, &pipelineLayoutInfo, nullptr, &pipelineLayout) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("failed to create compute pipeline layout!");
+		VKU_LOG_ERROR("failed to create compute pipeline layout!");
 		// vkDestroyShaderModule(vk.m_LogicalDevice, compStage, nullptr);
 		return {VK_NULL_HANDLE, VK_NULL_HANDLE};
 	}
@@ -380,7 +380,7 @@ VkPipelineData CreateComputePipeline(VkState& vk, StageBinary& comp, VkDescripto
 	if (vkCreateComputePipelines(vk.m_LogicalDevice, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &pipeline) !=
 	    VK_SUCCESS)
 	{
-		VKU_LOG_ERR("failed to create compute pipeline!");
+		VKU_LOG_ERROR("failed to create compute pipeline!");
 		// vkDestroyShaderModule(vk.m_LogicalDevice, compStage, nullptr);
 		vkDestroyPipelineLayout(vk.m_LogicalDevice, pipelineLayout, nullptr);
 		return {VK_NULL_HANDLE, VK_NULL_HANDLE};

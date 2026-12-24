@@ -1,15 +1,16 @@
 #pragma once
+#include <span>
+
 #include "vku/Structs.h"
 namespace vku::utils
 {
-
-uint32_t FindMemoryType(VkState& vk, uint32_t typeFilter, VkMemoryPropertyFlags properties);
-VkFormat FindSupportedFormat(VkState&                vk,
-                             const Vector<VkFormat>& candidates,
-                             VkImageTiling           tiling,
-                             VkFormatFeatureFlags    features);
-VkFormat FindDepthFormat(VkState& vk);
-bool     HasStencilComponent(VkFormat& format);
+	[[nodiscard]] uint32_t FindMemoryType(VkState& vk, uint32_t typeFilter, VkMemoryPropertyFlags properties);
+	[[nodiscard]] VkFormat     FindSupportedFormat(VkState&                    vk,
+	                                               std::span<const VkFormat>   candidates,
+	                                               VkImageTiling               tiling,
+	                                               VkFormatFeatureFlags        features);
+	[[nodiscard]] VkFormat     FindDepthFormat(VkState& vk);
+	[[nodiscard]] bool         HasStencilComponent(VkFormat format);
 
 template <typename _Ty>
 Vector<_Ty> Combine(IAllocator& alloc, const Vector<_Ty>& a, const Vector<_Ty>& b)

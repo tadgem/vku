@@ -67,7 +67,7 @@ void vku::submission::SubmitFrame(VkState& vk)
 
 	if (vkQueueSubmit(vk.m_GraphicsQueue, 1, &submitInfo, vk.m_FrameInFlightFences[frameIndex]) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("VulkanAPI : Failed to submit draw command buffer!");
+		VKU_LOG_ERROR("VulkanAPI : Failed to submit draw command buffer!");
 	}
 
 	if (vk.m_UseImGui)
@@ -94,7 +94,7 @@ void vku::submission::SubmitFrame(VkState& vk)
 	}
 	else if (result != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("VulkanAPI : Error presenting swapchain image");
+		VKU_LOG_ERROR("VulkanAPI : Error presenting swapchain image");
 	}
 
 	vk.m_FrameValid        = false;

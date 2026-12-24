@@ -28,7 +28,7 @@ public:
 		                        ShaderBufferFrameData& buffer);
 		ShaderBufferBindingData() = default;
 
-		bool Ready();
+		[[nodiscard]] bool Ready() const;
 	};
 
 	struct SamplerBindingData

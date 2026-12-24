@@ -41,7 +41,7 @@ StageBinary CreateStageBinaryFromSource(VkState& vk, ShaderStageType type, const
 	shaderc_compiler_t compiler = shaderc_compiler_initialize();
 	if (compiler == nullptr)
 	{
-		VKU_LOG_ERR("Failed to initialize shaderc compiler");
+		VKU_LOG_ERROR("Failed to initialize shaderc compiler");
 		return bin;
 	}
 
@@ -57,7 +57,7 @@ StageBinary CreateStageBinaryFromSource(VkState& vk, ShaderStageType type, const
 
 	if (result == nullptr)
 	{
-		VKU_LOG_ERR("Failed to compile shader '%s' : shaderc returned null", shaderName);
+		VKU_LOG_ERROR("Failed to compile shader '{}' : shaderc returned null", shaderName);
 		shaderc_compile_options_release(options);
 		shaderc_compiler_release(compiler);
 		return bin;
@@ -65,21 +65,21 @@ StageBinary CreateStageBinaryFromSource(VkState& vk, ShaderStageType type, const
 
 	if (shaderc_result_get_compilation_status(result) != shaderc_compilation_status_success)
 	{
-		VKU_LOG_ERR("Failed to compile shader '%s' : %s", shaderName, shaderc_result_get_error_message(result));
+		VKU_LOG_ERROR("Failed to compile shader '{}' : {}", shaderName, shaderc_result_get_error_message(result));
 		shaderc_result_release(result);
 		shaderc_compile_options_release(options);
 		shaderc_compiler_release(compiler);
 		return bin;
 	}
 
-	VKU_LOG_INFO("shaderc: compilation successful for '%s'", shaderName);
+	VKU_LOG_INFO("shaderc: compilation successful for '{}'", shaderName);
 
 	const char*  bytes  = shaderc_result_get_bytes(result);
 	const size_t length = shaderc_result_get_length(result);
 
 	if (bytes == nullptr || length == 0)
 	{
-		VKU_LOG_ERR("Failed to compile shader '%s' : no SPIR-V produced", shaderName);
+		VKU_LOG_ERROR("Failed to compile shader '{}' : no SPIR-V produced", shaderName);
 		shaderc_result_release(result);
 		shaderc_compile_options_release(options);
 		shaderc_compiler_release(compiler);
@@ -159,14 +159,14 @@ void ShaderProgram::BuildPushConstantRanges()
 	// e.g. only ever 1 block per stage
 	for (auto& stage : m_Stages)
 	{
-		VKU_LOG_INFO("DBGPUSH stage=%s pushConstantCount=%d", stage.m_Name.c_str(), (int) stage.m_PushConstants.size());
+		VKU_LOG_INFO("DBGPUSH stage={} pushConstantCount={}", stage.m_Name, stage.m_PushConstants.size());
 		for (auto& pc : stage.m_PushConstants)
 		{
-			VKU_LOG_INFO("DBGPUSH   name=%s offset=%u size=%u stageFlags=%u",
-			             pc.m_Name.c_str(),
+			VKU_LOG_INFO("DBGPUSH   name={} offset={} size={} stageFlags={}",
+			             pc.m_Name,
 			             pc.m_Offset,
 			             pc.m_Size,
-			             (uint32_t) pc.m_Stage);
+			             static_cast<uint32_t>(pc.m_Stage));
 		}
 		if (stage.m_PushConstants.empty())
 		{
@@ -175,7 +175,7 @@ void ShaderProgram::BuildPushConstantRanges()
 
 		if (stage.m_PushConstants.size() > 1)
 		{
-			VKU_LOG_ERR(
+			VKU_LOG_ERROR(
 			        "VulkanAPI : CreateRasterizationPipeline : Supplied stage "
 			        "has more than 1 push constant block, this is not allowed.");
 			continue;
@@ -207,12 +207,12 @@ void ShaderProgram::BuildPushConstantRanges()
 	}
 }
 
-uint32_t ShaderProgram::GetPushConstantRangeCount()
+uint32_t ShaderProgram::GetPushConstantRangeCount() const
 {
 	return static_cast<uint32_t>(m_PushConstantRanges.size());
 }
 
-VkPipelineLayoutCreateInfo ShaderProgram::GetPipelineLayoutCreateInfo()
+VkPipelineLayoutCreateInfo ShaderProgram::GetPipelineLayoutCreateInfo() const
 {
 	VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
 	pipelineLayoutInfo.sType                  = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
@@ -234,7 +234,7 @@ VkShaderModule CreateShaderModule(VkState& vk, const StageBinary& data)
 	VkShaderModule shaderModule;
 	if (vkCreateShaderModule(vk.m_LogicalDevice, &createInfo, nullptr, &shaderModule) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to create shader module!");
+		VKU_LOG_ERROR("Failed to create shader module!");
 	}
 	return shaderModule;
 }
@@ -249,7 +249,7 @@ VkShaderModule CreateShaderModuleRaw(VkState& vk, const unsigned char* data, siz
 	VkShaderModule shaderModule;
 	if (vkCreateShaderModule(vk.m_LogicalDevice, &createInfo, nullptr, &shaderModule) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to create shader module!");
+		VKU_LOG_ERROR("Failed to create shader module!");
 	}
 	return shaderModule;
 }
@@ -260,7 +260,7 @@ static void ResolveShaderIncludes(VkState& vk, const std::string& filePath, Stri
 {
 	if (depth > 32)
 	{
-		VKU_LOG_ERR("Shader include depth exceeded while resolving '%s'", filePath.c_str());
+		VKU_LOG_ERROR("Shader include depth exceeded while resolving '{}'", filePath);
 		return;
 	}
 

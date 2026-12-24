@@ -11,7 +11,7 @@
 #include "vku/Submission.h"
 #include "volk.h"
 
-vku::VkSDL::~VkSDL() {}
+vku::VkSDL::~VkSDL() = default;
 
 void vku::VkSDL::HandleSDLEvent(VkState& vk, SDL_Event& sdl_event)
 {
@@ -37,7 +37,7 @@ vku::Vector<const char*> vku::VkSDL::GetRequiredInstanceExtensions(VkState& vk)
 	const char* const* extensionNamesC = SDL_Vulkan_GetInstanceExtensions(&extensionCount);
 	if (extensionCount == 0)
 	{
-		VKU_LOG_ERR("Failed to enumerate required SDL device extensions");
+		VKU_LOG_ERROR("Failed to enumerate required SDL device extensions");
 		return Vector<const char*>(*vk.m_CPUAllocator);
 	}
 	STLAllocator<const char*> alloc(*vk.m_CPUAllocator);
@@ -61,7 +61,7 @@ void vku::VkSDL::CreateSurface(VkState& vk)
 	const VkAllocationCallbacks* alloc_callback = nullptr;
 	if (!SDL_Vulkan_CreateSurface(m_SdlHandle->m_SdlWindow, vk.m_Instance, alloc_callback, &vk.m_Surface))
 	{
-		VKU_LOG_ERR("Failed to create SDL Vulkan surface");
+		VKU_LOG_ERROR("Failed to create SDL Vulkan surface");
 		std::cerr << "Failed to create SDL Vulkan surface";
 	}
 }
@@ -72,7 +72,7 @@ void vku::VkSDL::CleanupWindow(VkState& vk)
 
 	if (derived == nullptr)
 	{
-		VKU_LOG_ERR("Failed to cast Window Handle to SDL WindowHandle");
+		VKU_LOG_ERROR("Failed to cast Window Handle to SDL WindowHandle");
 		return;
 	}
 	SDL_DestroyWindow(m_SdlHandle->m_SdlWindow);
@@ -149,7 +149,7 @@ void vku::VkSDL::Run(VkState& vk, std::function<void()> callback)
 	}
 	if (vkDeviceWaitIdle(vk.m_LogicalDevice) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to wait for device idle");
+		VKU_LOG_ERROR("Failed to wait for device idle");
 		std::cerr << "Failed to wait for device idle" << std::endl;
 	}
 }
@@ -232,9 +232,9 @@ vku::String vku::VkSDL::LoadStringFromPath(VkState& vk, const char* path)
 
 vku::VkSDL::VkSDL(bool enableDebugValidation)
 {
-	VKU_LOG_INFO("VKU : current working directory : %s : enable validation? %d",
-	             std::filesystem::current_path().string().c_str(),
-	             enableDebugValidation ? 1 : 0);
+	VKU_LOG_INFO("VKU : current working directory : {} : enable validation? {}",
+	             std::filesystem::current_path().string(),
+	             enableDebugValidation);
 }
 
 vku::VulkanAPIWindowHandle_SDL::VulkanAPIWindowHandle_SDL(SDL_Window* sdlWindow) : m_SdlWindow(sdlWindow) {}

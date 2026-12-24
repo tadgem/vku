@@ -87,7 +87,7 @@ vku::Material::ShaderBufferBindingData::ShaderBufferBindingData(uint32_t        
     : m_Binding(set, binding, size), m_Buffer(buffer), m_BufferType(bufferType)
 {}
 
-bool vku::Material::ShaderBufferBindingData::Ready()
+bool vku::Material::ShaderBufferBindingData::Ready() const
 {
 	bool ready = false;
 	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
@@ -116,8 +116,8 @@ void vku::Material::UpdateDescriptors(VkState& vk)
 		{
 			if (!bufferInfo.Ready())
 			{
-				VKU_LOG_WARN("Material with name %s : set %d, binding %d has no associated buffer",
-				             m_ShaderName.c_str(),
+				VKU_LOG_WARN("Material with name {} : set {}, binding {} has no associated buffer",
+				             m_ShaderName,
 				             setBinding.m_SetBinding.m_Set,
 				             setBinding.m_SetBinding.m_Binding);
 				continue;
@@ -224,7 +224,7 @@ void vku::Material::AttachBuffer(VkState&               vk,
 
 	if (m_ShaderBuffers.find(b) == m_ShaderBuffers.end())
 	{
-		VKU_LOG_ERR("Material with shader %s : No binding at set %s, binding %s", m_ShaderName.c_str(), set, binding);
+		VKU_LOG_ERROR("Material with shader {} : No binding at set {}, binding {}", m_ShaderName, set, binding);
 		return;
 	}
 
@@ -249,7 +249,7 @@ void vku::Material::CreateBuffer(VkState& vk, uint32_t set, uint32_t binding)
 
 	if (m_ShaderBuffers.find(bind_handle) == m_ShaderBuffers.end())
 	{
-		VKU_LOG_ERR("Material with shader %s : No binding at set %s, binding %s", m_ShaderName.c_str(), set, binding);
+		VKU_LOG_ERROR("Material with shader {} : No binding at set {}, binding {}", m_ShaderName, set, binding);
 		return;
 	}
 
@@ -270,7 +270,7 @@ bool vku::Material::SetSampler(VkState&           vk,
 	auto nameStr = String(name, *vk.m_CPUAllocator);
 	if (m_Samplers.find(nameStr) == m_Samplers.end())
 	{
-		VKU_LOG_ERR("Material with shader %s: No associated sampler with name %s", m_ShaderName.c_str(), name);
+		VKU_LOG_ERROR("Material with shader {}: No associated sampler with name {}", m_ShaderName, name);
 		return false;
 	}
 
@@ -306,7 +306,7 @@ bool vku::Material::SetColourAttachment(VkState&      vk,
 {
 	if (m_Samplers.find(name) == m_Samplers.end())
 	{
-		VKU_LOG_ERR("Material with shader %s : No associated sampler with name %s", m_ShaderName.c_str(), name.c_str());
+		VKU_LOG_ERROR("Material with shader {} : No associated sampler with name {}", m_ShaderName, name);
 		return false;
 	}
 

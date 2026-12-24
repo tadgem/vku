@@ -7,7 +7,7 @@
 		const char* _filePath   = __FILE__;                                                                            \
 		if (X != VK_SUCCESS)                                                                                           \
 		{                                                                                                              \
-			VKU_LOG_ERR("VK check failed at %s Line %d: %s", _filePath, _lineNumber, #X);                              \
+			VKU_LOG_ERROR("VK check failed at {} Line {}: {}", _filePath, _lineNumber, #X);                              \
 		}                                                                                                              \
 	}
 

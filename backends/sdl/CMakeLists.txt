@@ -3,9 +3,10 @@ project(vku-sdl)
 
 set(CMAKE_CXX_STANDARD 23)
 
+file(GLOB_RECURSE VKU_SDL_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+
 add_library(${PROJECT_NAME} STATIC
-        src/VkSDL.cpp
-        include/VkSDL.h
+        ${VKU_SDL_SOURCES}
         ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp
 )
 

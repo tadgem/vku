@@ -301,7 +301,7 @@ uint32_t vku::textures::GetFormatSize(VkFormat format)
         case VK_FORMAT_R32G32B32A32_SFLOAT:
             return 16;
         default:
-    		VKU_LOG_ERR("Unhandled format size for format : {}", format);
+    		VKU_LOG_ERROR("Unhandled format size for format : {}", static_cast<uint32_t>(format));
             return 0; // Handle unsupported/compressed formats
     }
 }
@@ -422,7 +422,7 @@ void vku::textures::CreateTexture(VkState&        vk,
 
 	if (!pixels)
 	{
-		VKU_LOG_ERR("Failed to load texture image at path %s", path);
+		VKU_LOG_ERROR("Failed to load texture image at path {}", path);
 		return;
 	}
 
@@ -490,7 +490,7 @@ void vku::textures::CreateTextureFromMemory(VkState&        vk,
 
 	if (!pixels)
 	{
-		VKU_LOG_ERR("Failed to load texture image from memory");
+		VKU_LOG_ERROR("Failed to load texture image from memory");
 		return;
 	}
 
@@ -556,7 +556,7 @@ void vku::textures::CreateTexture3DFromMemory(VkState&        vk,
 
 	if (!pixels)
 	{
-		VKU_LOG_ERR("Failed to load texture image from memory");
+		VKU_LOG_ERROR("Failed to load texture image from memory");
 		return;
 	}
 
@@ -617,7 +617,7 @@ void vku::textures::GenerateMips(VkState& vk,
 
 	if ((formatProperties.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) == 0)
 	{
-		VKU_LOG_ERR("GenerateMips : No support for linear blitting!");
+		VKU_LOG_ERROR("GenerateMips : No support for linear blitting!");
 		return;
 	}
 
@@ -790,7 +790,7 @@ void vku::textures::TransitionImageLayout(VkState&      vk,
 	}
 	else
 	{
-		VKU_LOG_ERR("Unsupported barrier transition.");
+		VKU_LOG_ERROR("Unsupported barrier transition.");
 		return;
 	}
 

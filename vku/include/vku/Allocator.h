@@ -16,7 +16,7 @@ public:
 	virtual void* allocate(size_t size)  = 0;
 	virtual void  deallocate(void* addr) = 0;
 
-	virtual ~IAllocator() {}
+	virtual ~IAllocator() = default;
 
 	template <typename T>
 	operator STLAllocator<T>() noexcept;

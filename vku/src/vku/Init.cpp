@@ -20,15 +20,15 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityF
 	(void) pUserData;
 	if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
 	{
-		VKU_LOG_WARN("VL: %ull : %s", messageType, pCallbackData->pMessage);
+		VKU_LOG_WARN("VL: {} : {}", messageType, pCallbackData->pMessage);
 	}
 	if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT)
 	{
-		VKU_LOG_INFO("VL: %ull : %s", messageType, pCallbackData->pMessage);
+		VKU_LOG_INFO("VL: {} : {}", messageType, pCallbackData->pMessage);
 	}
 	if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
 	{
-		VKU_LOG_ERR("VL: %ull :  %s", messageType, pCallbackData->pMessage);
+		VKU_LOG_ERROR("VL: {} : {}", messageType, pCallbackData->pMessage);
 	}
 	return VK_FALSE;
 }
@@ -67,7 +67,7 @@ bool vku::init::CheckValidationLayerSupport(VkState& vk)
 	uint32_t layerCount;
 	if (vkEnumerateInstanceLayerProperties(&layerCount, nullptr) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to enumerate supported validation layers!");
+		VKU_LOG_ERROR("Failed to enumerate supported validation layers!");
 	}
 
 	STLAllocator<VkLayerProperties> alloc(*vk.m_CPUAllocator);
@@ -75,7 +75,7 @@ bool vku::init::CheckValidationLayerSupport(VkState& vk)
 	availableLayers.resize(layerCount);
 	if (vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data()) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to enumerate supported validation layers!");
+		VKU_LOG_ERROR("Failed to enumerate supported validation layers!");
 	}
 
 	for (const char* layerName : s_ValidationLayers)
@@ -143,13 +143,13 @@ void vku::init::SetupDebugOutput(VkState& vk)
 
 	if (!function)
 	{
-		VKU_LOG_ERR("Could not find vkCreateDebugUtilsMessengerEXT function");
+		VKU_LOG_ERROR("Could not find vkCreateDebugUtilsMessengerEXT function");
 		return;
 	}
 
 	if (function(vk.m_Instance, &createInfo, nullptr, &vk.m_DebugMessenger))
 	{
-		VKU_LOG_ERR("Failed to create debug messenger");
+		VKU_LOG_ERROR("Failed to create debug messenger");
 	}
 }
 
@@ -164,7 +164,7 @@ void vku::init::CleanupDebugOutput(VkState& vk)
 	}
 	else
 	{
-		VKU_LOG_ERR("Could not find vkDestroyDebugUtilsMessengerEXT function");
+		VKU_LOG_ERROR("Could not find vkDestroyDebugUtilsMessengerEXT function");
 	}
 }
 
@@ -174,10 +174,10 @@ void vku::init::ListDeviceExtensions(VkState& vk, VkPhysicalDevice physicalDevic
 
 	VkPhysicalDeviceProperties    deviceProperties{};
 	vkGetPhysicalDeviceProperties(physicalDevice, &deviceProperties);
-	VKU_LOG_INFO("Selected device %s supports the following extensions:", &deviceProperties.deviceName[0]);
+	VKU_LOG_INFO("Selected device {} supports the following extensions:", &deviceProperties.deviceName[0]);
 	for (size_t i = 0; i < extensions.size(); i++)
 	{
-		VKU_LOG_INFO("    - %s", &extensions[i].extensionName[0]);
+		VKU_LOG_INFO("    - {}", &extensions[i].extensionName[0]);
 	}
 }
 
@@ -399,7 +399,7 @@ void vku::init::CreateInstance(VkState& vk)
 {
 	if (vk.m_UseValidation && !CheckValidationLayerSupport(vk))
 	{
-		VKU_LOG_ERR("Validation layers requested but not available.");
+		VKU_LOG_ERROR("Validation layers requested but not available.");
 	}
 
 	VkApplicationInfo   appInfo        = CreateAppInfo();
@@ -410,7 +410,7 @@ void vku::init::CreateInstance(VkState& vk)
 	{
 		for (const auto& extension : extensionNames)
 		{
-			VKU_LOG_INFO("Backend Extension : %s", extension);
+			VKU_LOG_INFO("Backend Extension : {}", extension);
 		}
 	}
 	uint32_t extensionCount;
@@ -428,7 +428,7 @@ void vku::init::CreateInstance(VkState& vk)
 	{
 		if (vk.m_UseValidation)
 		{
-			VKU_LOG_INFO("   - %s", &extension.extensionName[0]);
+			VKU_LOG_INFO("   - {}", &extension.extensionName[0]);
 		}
 		bool shouldAdd = true;
 		for (size_t i = 0; i < extensionNames.size(); i++)
@@ -469,7 +469,7 @@ void vku::init::CreateInstance(VkState& vk)
 
 	if (vkCreateInstance(&createInfo, nullptr, &vk.m_Instance) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to create vulkan m_Instance");
+		VKU_LOG_ERROR("Failed to create vulkan m_Instance");
 	}
 
 	volkLoadInstance(vk.m_Instance);
@@ -645,7 +645,7 @@ void vku::init::PickPhysicalDevice(VkState& vk)
 
 	if (deviceCount == 0)
 	{
-		VKU_LOG_ERR("Failed to find any physical devices.");
+		VKU_LOG_ERROR("Failed to find any physical devices.");
 	}
 
 	STLAllocator<VkPhysicalDevice> alloc(*vk.m_CPUAllocator);
@@ -668,7 +668,7 @@ void vku::init::PickPhysicalDevice(VkState& vk)
 
 	if (bestScore == 0)
 	{
-		VKU_LOG_ERR("failed to find a suitable device.");
+		VKU_LOG_ERROR("failed to find a suitable device.");
 		return;
 	}
 
@@ -676,7 +676,7 @@ void vku::init::PickPhysicalDevice(VkState& vk)
 
 	if (vk.m_PhysicalDevice == VK_NULL_HANDLE)
 	{
-		VKU_LOG_ERR("Failed to find a suitable physical device.");
+		VKU_LOG_ERROR("Failed to find a suitable physical device.");
 		return;
 	}
 
@@ -685,7 +685,7 @@ void vku::init::PickPhysicalDevice(VkState& vk)
 
 	if (vk.m_UseValidation)
 	{
-		VKU_LOG_INFO("Chose GPU : %s", &deviceProperties.deviceName[0]);
+		VKU_LOG_INFO("Chose GPU : {}", &deviceProperties.deviceName[0]);
 		ListDeviceExtensions(vk, vk.m_PhysicalDevice);
 	}
 }
@@ -779,7 +779,7 @@ void vku::init::CreateLogicalDevice(VkState& vk)
 
 	if (vkCreateDevice(vk.m_PhysicalDevice, &createInfo, nullptr, &vk.m_LogicalDevice))
 	{
-		VKU_LOG_ERR("Failed to create logical device.");
+		VKU_LOG_ERROR("Failed to create logical device.");
 		return;
 	}
 
@@ -806,7 +806,7 @@ VkSurfaceFormatKHR vku::init::ChooseSwapChainSurfaceFormat(Vector<VkSurfaceForma
 {
 	if (availableFormats.size() == 0)
 	{
-		VKU_LOG_ERR(
+		VKU_LOG_ERROR(
 		        "Could not find any suitable Swapchain Surface Format in "
 		        "provided collection!");
 	}
@@ -819,7 +819,7 @@ VkSurfaceFormatKHR vku::init::ChooseSwapChainSurfaceFormat(Vector<VkSurfaceForma
 		}
 	}
 
-	VKU_LOG_ERR(
+	VKU_LOG_ERROR(
 	        "Could not find suitable Swapchain Surface Format in provided "
 	        "collection!");
 	return availableFormats[0];
@@ -898,7 +898,7 @@ void vku::init::CreateSwapChain(VkState& vk)
 
 	if (vkCreateSwapchainKHR(vk.m_LogicalDevice, &createInfo, nullptr, &vk.m_SwapChain) != VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to create swapchain.");
+		VKU_LOG_ERROR("Failed to create swapchain.");
 	}
 
 	vkGetSwapchainImagesKHR(vk.m_LogicalDevice, vk.m_SwapChain, &swapChainImageCount, nullptr);
@@ -1082,7 +1082,7 @@ void vku::init::CreateCommandPool(VkState& vk)
 	if (vkCreateCommandPool(vk.m_LogicalDevice, &createInfo, nullptr, &vk.m_GraphicsComputeQueueCommandPool) !=
 	    VK_SUCCESS)
 	{
-		VKU_LOG_ERR("Failed to create Command Pool!");
+		VKU_LOG_ERROR("Failed to create Command Pool!");
 	}
 }
 
@@ -1141,7 +1141,7 @@ void vku::init::CreateSemaphores(VkState& vk)
 		    vkCreateSemaphore(vk.m_LogicalDevice, &createInfo, nullptr, &vk.m_ComputeFinishedSemaphores[i]) !=
 		            VK_SUCCESS)
 		{
-			VKU_LOG_ERR("Failed to create semaphores!");
+			VKU_LOG_ERROR("Failed to create semaphores!");
 		}
 	}
 
@@ -1150,7 +1150,7 @@ void vku::init::CreateSemaphores(VkState& vk)
 		if (vkCreateSemaphore(vk.m_LogicalDevice, &createInfo, nullptr, &vk.m_RenderFinishedSemaphores[i]) !=
 		    VK_SUCCESS)
 		{
-			VKU_LOG_ERR("Failed to create render finished semaphores!");
+			VKU_LOG_ERROR("Failed to create render finished semaphores!");
 		}
 	}
 }
@@ -1187,7 +1187,7 @@ void vku::init::CreateFences(VkState& vk)
 		if (vkCreateFence(vk.m_LogicalDevice, &createInfo, nullptr, &vk.m_FrameInFlightFences[i]) != VK_SUCCESS ||
 		    vkCreateFence(vk.m_LogicalDevice, &createInfo, nullptr, &vk.m_ComputeInFlightFences[i]) != VK_SUCCESS)
 		{
-			VKU_LOG_ERR("Failed to create Fences!");
+			VKU_LOG_ERROR("Failed to create Fences!");
 		}
 	}
 }
@@ -1218,7 +1218,7 @@ bool vku::init::BeginFrame(VkState& vk)
 	}
 	if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
 	{
-		VKU_LOG_ERR("VulkanAPI : Failed to acquire swap chain image!");
+		VKU_LOG_ERROR("VulkanAPI : Failed to acquire swap chain image!");
 		return false;
 	}
 
