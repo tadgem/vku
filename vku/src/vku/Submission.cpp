@@ -1,11 +1,12 @@
+#include "volk.h"
 #include "vku/Submission.h"
 
 #include "imgui.h"
-#include "backends/imgui_impl_vulkan.h"
 #include "vku/Commands.h"
 #include "vku/Debug.h"
 #include "vku/Init.h"
 #include "vku/Log.h"
+#include "vku/Renderers.h"
 #include "vku/Macros.h"
 
 void vku::submission::SubmitFrame(VkState& vk)
@@ -122,7 +123,7 @@ void vku::submission::RenderImGui(VkState& vk, uint32_t imageIndex)
 	renderPassInfo.pClearValues    = clearValues.data();
 
 	vkCmdBeginRenderPass(imguiCommandBuffer, &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
-	ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), imguiCommandBuffer);
+	ImGuiRenderer(vk).RenderDrawData(imguiCommandBuffer);
 	vkCmdEndRenderPass(imguiCommandBuffer);
 	debug::EndDebugMarker(imguiCommandBuffer);
 	commands::EndSingleTimeCommands(vk, imguiCommandBuffer);

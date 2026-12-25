@@ -1,6 +1,8 @@
 #pragma once
-#include "spirv_reflect.h"
-#include "vku/Structs.h"
+#include "vku/Descriptors.h"
+#include "vku/Device.h"
+
+struct SpvReflectTypeDescription;
 
 namespace vku
 {

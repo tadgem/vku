@@ -1,3 +1,4 @@
+#include "volk.h"
 #include "vku/Utils.h"
 
 #include "vku/Log.h"

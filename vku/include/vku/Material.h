@@ -1,6 +1,9 @@
 #pragma once
+#include "vku/Buffer.h"
+#include "vku/Descriptors.h"
 #include "vku/Framebuffer.h"
 #include "vku/Texture.h"
+#include <string_view>
 #include VKU_UTILITY_ALIAS
 namespace vku
 {
@@ -29,6 +32,20 @@ public:
 		ShaderBufferBindingData() = default;
 
 		[[nodiscard]] bool Ready() const;
+	};
+
+	struct BufferBinding
+	{
+		uint32_t           m_Set     = 0;
+		uint32_t           m_Binding = 0;
+		VkDeviceSize       m_Size    = 0;
+		Buffer::BufferType m_Type    = Buffer::BufferType::Uniform;
+	};
+
+	struct SamplerBinding
+	{
+		uint32_t m_Set     = 0;
+		uint32_t m_Binding = 0;
 	};
 
 	struct SamplerBindingData
@@ -61,6 +78,7 @@ public:
 	HashMap<DescriptorSetBinding, ShaderBufferBindingData> m_ShaderBuffers;
 	HashMap<String, ShaderAccessorData>                    m_UniformBufferAccessors;
 	HashMap<String, SamplerBindingData>                    m_Samplers;
+	HashMap<String, DescriptorSetBinding>                  m_NamedBufferBindings;
 
 	Material(IAllocator& alloc);
 	Material() = default;
@@ -72,52 +90,65 @@ public:
 
 	static Material Create(VkState& vk, ShaderProgram& shader);
 
+	[[nodiscard]] Optional<BufferBinding>  FindBufferBinding(std::string_view name) const;
+	[[nodiscard]] Optional<SamplerBinding> FindSamplerBinding(std::string_view name) const;
+
 	void AttachBuffer(VkState& vk, uint32_t set, uint32_t binding, ShaderBufferFrameData& buffer);
 	void CreateBuffer(VkState& vk, uint32_t set, uint32_t binding);
+	void CreateBuffer(VkState& vk, const BufferBinding& binding);
+	void CreateBuffer(VkState& vk, const BufferBinding& binding, VkDeviceSize initialSize);
+
+	bool EnsureBufferCapacity(uint32_t frameIndex, const BufferBinding& binding, VkDeviceSize byteCount, uint32_t offset = 0);
+	bool SetBufferRange(uint32_t frameIndex, const BufferBinding& binding, const void* data, VkDeviceSize byteCount, uint32_t offset = 0);
 
 	void UpdateDescriptors(VkState& vk);
+
+	template <typename _Ty>
+	bool SetBuffer(uint32_t frameIndex, const BufferBinding& binding, const _Ty& value, uint32_t offset = 0)
+	{
+		return SetBufferRange(frameIndex, binding, &value, sizeof(_Ty), offset);
+	}
+
+	template <typename _Ty>
+	bool SetBuffer(uint32_t frameIndex, const BufferBinding& binding, const _Ty* start, uint32_t count, uint32_t offset = 0)
+	{
+		return SetBufferRange(frameIndex, binding, start, sizeof(_Ty) * static_cast<VkDeviceSize>(count), offset);
+	}
 
 	template <typename _Ty>
 	bool SetBuffer(uint32_t frameIndex, uint32_t set, uint32_t binding, const _Ty& value)
 	{
 		VKU_ASSERT(m_Owner != nullptr, "Cannot use a moved-from Material");
+		VKU_ASSERT(frameIndex < MAX_FRAMES_IN_FLIGHT, "Frame index out of range");
 		static constexpr size_t _type_size = sizeof(_Ty);
 		DescriptorSetBinding    sb(set, binding, _type_size);
 
-		if (m_ShaderBuffers.find(sb) == m_ShaderBuffers.end())
+		auto it = m_ShaderBuffers.find(sb);
+		if (it == m_ShaderBuffers.end())
 		{
 			return false;
 		}
 
-		if (!m_ShaderBuffers[sb].Ready())
-		{
-			return false;
-		}
-		m_ShaderBuffers[sb].m_Buffer.Set(frameIndex, value);
-
-		return true;
+		BufferBinding typed{set, binding, it->second.m_Binding.m_BindingSize, it->second.m_BufferType};
+		return SetBuffer(frameIndex, typed, value);
 	}
 
 	template <typename _Ty>
 	bool SetBuffer(uint32_t frameIndex, uint32_t set, uint32_t binding, _Ty* start, uint32_t count)
 	{
 		VKU_ASSERT(m_Owner != nullptr, "Cannot use a moved-from Material");
+		VKU_ASSERT(frameIndex < MAX_FRAMES_IN_FLIGHT, "Frame index out of range");
 		static constexpr size_t _type_size = sizeof(_Ty);
 		DescriptorSetBinding    sb(set, binding, _type_size);
 
-		if (m_ShaderBuffers.find(sb) == m_ShaderBuffers.end())
+		auto it = m_ShaderBuffers.find(sb);
+		if (it == m_ShaderBuffers.end())
 		{
 			return false;
 		}
 
-		if (!m_ShaderBuffers[sb].Ready())
-		{
-			return false;
-		}
-
-		m_ShaderBuffers[sb].m_Buffer.SetMemory(frameIndex, start, count);
-
-		return true;
+		BufferBinding typed{set, binding, it->second.m_Binding.m_BindingSize, it->second.m_BufferType};
+		return SetBuffer(frameIndex, typed, start, count);
 	}
 
 	template <typename _Ty>
@@ -130,21 +161,29 @@ public:
 	{
 		// size of each element
 		VKU_ASSERT(m_Owner != nullptr, "Cannot use a moved-from Material");
+		VKU_ASSERT(frameIndex < MAX_FRAMES_IN_FLIGHT, "Frame index out of range");
 		static constexpr size_t _type_size = sizeof(_Ty);
 		DescriptorSetBinding    sb(set, binding, _type_size);
 
-		if (m_ShaderBuffers.find(sb) == m_ShaderBuffers.end())
+		auto it = m_ShaderBuffers.find(sb);
+		if (it == m_ShaderBuffers.end())
 		{
 			return false;
 		}
 
-		if (!m_ShaderBuffers[sb].Ready())
-		{
-			return false;
-		}
-		uint64_t offset = (_type_size * index) + innerElementOffset;
-		m_ShaderBuffers[sb].m_Buffer.Set(frameIndex, value, offset);
+		BufferBinding typed{set, binding, it->second.m_Binding.m_BindingSize, it->second.m_BufferType};
+		uint32_t      offset = static_cast<uint32_t>((_type_size * index) + innerElementOffset);
+		return SetBuffer(frameIndex, typed, value, offset);
 	}
+
+	bool SetSampler(VkState&           vk,
+	                const SamplerBinding& binding,
+	                const VkImageView& imageView,
+	                const VkSampler&   sampler,
+	                VkImageLayout      imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+	bool SetSampler(VkState& vk, const SamplerBinding& binding, Texture& texture);
+	bool SetColourAttachment(VkState& vk, const SamplerBinding& binding, Framebuffer& framebuffer, uint32_t colourAttachmentIndex);
+	bool SetDepthAttachment(VkState& vk, const SamplerBinding& binding, Framebuffer& framebuffer);
 
 	bool SetSampler(VkState&           vk,
 	                const char*        name,

@@ -1,5 +1,9 @@
 #include "vku/Texture.h"
 
+#include <cmath>
+
+#include "backends/imgui_impl_vulkan.h"
+
 #include "stb_image.h"
 #include "vku/Buffer.h"
 #include "vku/Commands.h"
@@ -7,6 +11,12 @@
 #include "volk.h"
 
 vku::Texture*             vku::Texture::g_DefaultTexture  = nullptr;
+
+VkDescriptorSet vku::AddImGuiTextureDescriptor(VkState& vk, VkSampler sampler, VkImageView imageView)
+{
+	(void) vk;
+	return ImGui_ImplVulkan_AddTexture(sampler, imageView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+}
 
 static constexpr uint32_t p_DefaultTextureBytesPNG_Length = 4024;
 static unsigned char      p_DefaultTextureBytesPNG[]      = {

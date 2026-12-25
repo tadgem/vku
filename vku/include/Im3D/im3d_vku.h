@@ -28,6 +28,14 @@ struct VkuIm3dState
 	VkuIm3dState(VkuIm3dState&&) noexcept            = default;
 	VkuIm3dState& operator=(VkuIm3dState&&) noexcept = default;
 	~VkuIm3dState()                                  = default;
+
+	void Reset()
+	{
+		m_TriProg.Reset();
+		m_PointsProg.Reset();
+		m_LinesProg.Reset();
+		m_ScreenQuadBuffer.Reset();
+	}
 };
 
 struct VkuIm3dViewState
@@ -40,10 +48,6 @@ struct VkuIm3dViewState
 	VkPipelineData           m_PointsPipeline;
 	VkPipelineData           m_LinesPipeline;
 
-	// Additional materials/buffers for Im3d chunks beyond the first 64 KiB pass.
-	Vector<Unique<Material>> m_TrisChunkMaterials;
-	Vector<Unique<Material>> m_PointsChunkMaterials;
-	Vector<Unique<Material>> m_LinesChunkMaterials;
 
 	VkuIm3dViewState()                                       = default;
 	VkuIm3dViewState(const VkuIm3dViewState&)                = delete;
@@ -51,6 +55,16 @@ struct VkuIm3dViewState
 	VkuIm3dViewState(VkuIm3dViewState&&) noexcept            = default;
 	VkuIm3dViewState& operator=(VkuIm3dViewState&&) noexcept = default;
 	~VkuIm3dViewState()                                      = default;
+
+	void Reset()
+	{
+		m_TrisMaterial.Reset();
+		m_PointsMaterial.Reset();
+		m_LinesMaterial.Reset();
+		m_TrisPipeline.Reset();
+		m_PointsPipeline.Reset();
+		m_LinesPipeline.Reset();
+	}
 };
 
 VkuIm3dState     LoadIm3D(VkState& vk);

@@ -2,7 +2,7 @@
 #include <functional>
 
 #include "SDL3/SDL.h"
-#include "vku/Structs.h"
+#include "vku/Device.h"
 #undef main  // why is this a thing SDL?!
 namespace vku
 {

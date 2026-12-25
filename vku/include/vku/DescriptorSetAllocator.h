@@ -1,6 +1,5 @@
 #pragma once
-#include "Alias.h"
-#include "volk.h"
+#include "vku/VkCommon.h"
 
 namespace vku
 {

@@ -1,7 +1,7 @@
 #pragma once
 #include <span>
 
-#include "vku/Structs.h"
+#include "vku/Device.h"
 namespace vku::utils
 {
 	[[nodiscard]] uint32_t FindMemoryType(VkState& vk, uint32_t typeFilter, VkMemoryPropertyFlags properties);

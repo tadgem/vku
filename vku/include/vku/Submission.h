@@ -1,6 +1,6 @@
 
 #pragma once
-#include "vku/Structs.h"
+#include "vku/Device.h"
 
 namespace vku
 {

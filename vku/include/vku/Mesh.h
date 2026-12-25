@@ -1,5 +1,8 @@
 #pragma once
-#include "vku/Structs.h"
+#include "glm/glm.hpp"
+#include "vku/Buffer.h"
+#include "vku/Device.h"
+#include "vku/PipelineState.h"
 
 namespace vku
 {

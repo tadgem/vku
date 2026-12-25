@@ -1,6 +1,8 @@
 #pragma once
 #include "vku/Descriptor.h"
-#include "vku/Structs.h"
+#include "vku/Descriptors.h"
+#include "vku/Device.h"
+#include "vku/PipelineState.h"
 #include "vku/Utils.h"
 #include VKU_FILESYSTEM_ALIAS
 #include <initializer_list>

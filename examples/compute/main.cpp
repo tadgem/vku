@@ -1,6 +1,7 @@
 #include <random>
 
 #include "example-common.h"
+#include "imgui.h"
 #include "vku/Shader.h"
 
 using namespace vku;

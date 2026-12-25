@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdlib>
+#include <type_traits>
 
 #include "STLAlias.h"
 
@@ -24,9 +25,12 @@ public:
 
 template<class T>
 struct STLAllocator
-
 {
-	typedef T   value_type;
+	using value_type = T;
+	using propagate_on_container_copy_assignment = std::true_type;
+	using propagate_on_container_move_assignment = std::true_type;
+	using propagate_on_container_swap            = std::true_type;
+	using is_always_equal                        = std::false_type;
 	IAllocator* _allocator;
 
 	STLAllocator(IAllocator* alloc = nullptr)

@@ -1,3 +1,4 @@
+#include "volk.h"
 #include "vku/Sync.h"
 
 void vku::sync::ImageBarrier(VkCommandBuffer         cmd,

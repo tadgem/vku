@@ -1,3 +1,4 @@
+#include "volk.h"
 #include "vku/Debug.h"
 
 namespace vku::debug

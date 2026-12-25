@@ -1,12 +1,7 @@
 #include "im3d_vku.h"
 
+#include "Im3dShaders.hpp"
 #include "im3d_math.h"
-#include "shaders/im3d_lines.frag.spv.h"
-#include "shaders/im3d_lines.vert.spv.h"
-#include "shaders/im3d_points.frag.spv.h"
-#include "shaders/im3d_points.vert.spv.h"
-#include "shaders/im3d_tris.frag.spv.h"
-#include "shaders/im3d_tris.vert.spv.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "vku/Buffer.h"
@@ -16,6 +11,22 @@
 #include "vku/Mesh.h"
 #include "vku/Pipeline.h"
 #include "volk.h"
+
+static vku::ShaderStage CreateIm3dStage(vku::VkState&        vk,
+                                        const char*          source,
+                                        vku::ShaderStageType type,
+                                        const char*          name)
+{
+#if defined(VKU_RT_SHADER_COMPILATION)
+	vku::String shaderSource(source, *vk.m_CPUAllocator);
+	return vku::ShaderStage::CreateFromSource(vk, shaderSource, type, name, name);
+#else
+	(void) source;
+	(void) type;
+	VKU_LOG_ERROR("Im3d requires VKU_RT_SHADER_COMPILATION to compile '{}'", name);
+	return vku::ShaderStage(*vk.m_CPUAllocator);
+#endif
+}
 
 namespace vku
 {
@@ -31,29 +42,23 @@ Vector<unsigned char> ToVector(IAllocator& alloc, const unsigned char* src, uint
 
 VkuIm3dState LoadIm3D(VkState& vk)
 {
-	Vector<unsigned char> tris_vert_bin =
-	        ToVector(*vk.m_CPUAllocator, &im3d_tris_vert_spv_bin[0], (uint32_t) im3d_tris_vert_spv_bin_SIZE);
-	ShaderStage           tris_vert = ShaderStage::CreateFromBinary(vk, tris_vert_bin, "Im3dTrisVert");
-	Vector<unsigned char> tris_frag_bin =
-	        ToVector(*vk.m_CPUAllocator, &im3d_tris_frag_spv_bin[0], (uint32_t) im3d_tris_frag_spv_bin_SIZE);
-	ShaderStage           tris_frag = ShaderStage::CreateFromBinary(vk, tris_frag_bin, "Im3dTrisFrag");
-	ShaderProgram         tris_prog = ShaderProgram::CreateGraphics(vk, std::move(tris_vert), std::move(tris_frag));
+	ShaderStage tris_vert =
+	        CreateIm3dStage(vk, im3d_shaders::TrisVert, ShaderStageType::Vertex, "Im3dTrisVert");
+	ShaderStage tris_frag =
+	        CreateIm3dStage(vk, im3d_shaders::TrisFrag, ShaderStageType::Fragment, "Im3dTrisFrag");
+	ShaderProgram tris_prog = ShaderProgram::CreateGraphics(vk, std::move(tris_vert), std::move(tris_frag));
 
-	Vector<unsigned char> lines_vert_bin =
-	        ToVector(*vk.m_CPUAllocator, &im3d_lines_vert_spv_bin[0], (uint32_t) im3d_lines_vert_spv_bin_SIZE);
-	ShaderStage           lines_vert = ShaderStage::CreateFromBinary(vk, lines_vert_bin, "Im3dLinesVert");
-	Vector<unsigned char> lines_frag_bin =
-	        ToVector(*vk.m_CPUAllocator, &im3d_lines_frag_spv_bin[0], (uint32_t) im3d_lines_frag_spv_bin_SIZE);
-	ShaderStage           lines_frag = ShaderStage::CreateFromBinary(vk, lines_frag_bin, "Im3dLinesFrag");
-	ShaderProgram         lines_prog = ShaderProgram::CreateGraphics(vk, std::move(lines_vert), std::move(lines_frag));
+	ShaderStage lines_vert =
+	        CreateIm3dStage(vk, im3d_shaders::LinesVert, ShaderStageType::Vertex, "Im3dLinesVert");
+	ShaderStage lines_frag =
+	        CreateIm3dStage(vk, im3d_shaders::LinesFrag, ShaderStageType::Fragment, "Im3dLinesFrag");
+	ShaderProgram lines_prog = ShaderProgram::CreateGraphics(vk, std::move(lines_vert), std::move(lines_frag));
 
-	Vector<unsigned char> points_vert_bin =
-	        ToVector(*vk.m_CPUAllocator, &im3d_points_vert_spv_bin[0], (uint32_t) im3d_points_vert_spv_bin_SIZE);
-	ShaderStage           points_vert = ShaderStage::CreateFromBinary(vk, points_vert_bin, "Im3dPointsVert");
-	Vector<unsigned char> points_frag_bin =
-	        ToVector(*vk.m_CPUAllocator, &im3d_points_frag_spv_bin[0], (uint32_t) im3d_points_frag_spv_bin_SIZE);
-	ShaderStage            points_frag = ShaderStage::CreateFromBinary(vk, points_frag_bin, "Im3dPointsFrag");
-	ShaderProgram          points_prog = ShaderProgram::CreateGraphics(vk, std::move(points_vert), std::move(points_frag));
+	ShaderStage points_vert =
+	        CreateIm3dStage(vk, im3d_shaders::PointsVert, ShaderStageType::Vertex, "Im3dPointsVert");
+	ShaderStage points_frag =
+	        CreateIm3dStage(vk, im3d_shaders::PointsFrag, ShaderStageType::Fragment, "Im3dPointsFrag");
+	ShaderProgram points_prog = ShaderProgram::CreateGraphics(vk, std::move(points_vert), std::move(points_frag));
 
 	Vector<VertexDataPos4> vertexData(*vk.m_CPUAllocator);
 	vertexData.push_back(VertexDataPos4{{-1.0f, -1.0f, 0.0f, 1.0f}});
@@ -105,7 +110,6 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	                                                                              formats.size());
 
 	Material       tris_material = Material::Create(vk, state.m_TriProg);
-	tris_material.CreateBuffer(vk, 0, 0);
 	tris_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState points_raster_state{VK_POLYGON_MODE_POINT,
@@ -131,7 +135,6 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	                                                                                    formats.size());
 
 	Material           points_material = Material::Create(vk, state.m_PointsProg);
-	points_material.CreateBuffer(vk, 0, 0);
 	points_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState lines_raster_state{VK_POLYGON_MODE_LINE,
@@ -156,7 +159,6 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	                                                                                   formats.size());
 
 	Material           lines_material = Material::Create(vk, state.m_LinesProg);
-	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
 	VkuIm3dViewState viewState;
@@ -188,7 +190,6 @@ VkuIm3dViewState AddIm3dForGBuffer(VkState& vk, VkuIm3dState& state)
 	                                                                      1);
 
 	Material       tris_material = Material::Create(vk, state.m_TriProg);
-	tris_material.CreateBuffer(vk, 0, 0);
 	tris_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState points_raster_state{
@@ -203,7 +204,6 @@ VkuIm3dViewState AddIm3dForGBuffer(VkState& vk, VkuIm3dState& state)
 	                                                                        1);
 
 	Material       points_material = Material::Create(vk, state.m_PointsProg);
-	points_material.CreateBuffer(vk, 0, 0);
 	points_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState lines_raster_state{
@@ -217,7 +217,6 @@ VkuIm3dViewState AddIm3dForGBuffer(VkState& vk, VkuIm3dState& state)
 	                                                                       1);
 
 	Material       lines_material = Material::Create(vk, state.m_LinesProg);
-	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
 	VkuIm3dViewState viewState;
@@ -249,7 +248,6 @@ VkuIm3dViewState AddIm3dForDeferredLightPass(VkState& vk, VkuIm3dState& state, V
 	                                                                      1);
 
 	Material       tris_material = Material::Create(vk, state.m_TriProg);
-	tris_material.CreateBuffer(vk, 0, 0);
 	tris_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState points_raster_state{
@@ -264,7 +262,6 @@ VkuIm3dViewState AddIm3dForDeferredLightPass(VkState& vk, VkuIm3dState& state, V
 	                                                                        1);
 
 	Material       points_material = Material::Create(vk, state.m_PointsProg);
-	points_material.CreateBuffer(vk, 0, 0);
 	points_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState lines_raster_state{
@@ -278,7 +275,6 @@ VkuIm3dViewState AddIm3dForDeferredLightPass(VkState& vk, VkuIm3dState& state, V
 	                                                                       1);
 
 	Material       lines_material = Material::Create(vk, state.m_LinesProg);
-	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
 	VkuIm3dViewState viewState;
@@ -305,7 +301,6 @@ VkuIm3dViewState AddIm3dForGBufferRenderPass(VkState& vk, VkuIm3dState& state, V
 	        vk, state.m_TriProg, vertexDescription, tris_raster_state, gbufferRenderPass, vk.m_SwapChainImageExtent, 1);
 
 	Material tris_material = Material::Create(vk, state.m_TriProg);
-	tris_material.CreateBuffer(vk, 0, 0);
 	tris_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState points_raster_state{
@@ -320,7 +315,6 @@ VkuIm3dViewState AddIm3dForGBufferRenderPass(VkState& vk, VkuIm3dState& state, V
 	                                                                 1);
 
 	Material       points_material = Material::Create(vk, state.m_PointsProg);
-	points_material.CreateBuffer(vk, 0, 0);
 	points_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState lines_raster_state{
@@ -334,7 +328,6 @@ VkuIm3dViewState AddIm3dForGBufferRenderPass(VkState& vk, VkuIm3dState& state, V
 	                                                                1);
 
 	Material       lines_material = Material::Create(vk, state.m_LinesProg);
-	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
 	VkuIm3dViewState viewState;
@@ -377,7 +370,6 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	                                                                              formats.size());
 
 	Material       tris_material = Material::Create(vk, state.m_TriProg);
-	tris_material.CreateBuffer(vk, 0, 0);
 	tris_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState points_raster_state{VK_POLYGON_MODE_POINT,
@@ -403,7 +395,6 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	                                                                                    formats.size());
 
 	Material           points_material = Material::Create(vk, state.m_PointsProg);
-	points_material.CreateBuffer(vk, 0, 0);
 	points_material.CreateBuffer(vk, 0, 1);
 
 	RasterizationState lines_raster_state{VK_POLYGON_MODE_LINE,
@@ -428,7 +419,6 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	                                                                                   formats.size());
 
 	Material           lines_material = Material::Create(vk, state.m_LinesProg);
-	lines_material.CreateBuffer(vk, 0, 0);
 	lines_material.CreateBuffer(vk, 0, 1);
 
 	VkuIm3dViewState viewState;
@@ -444,7 +434,7 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 void FreeIm3dViewport(VkState& vk, VkuIm3dViewState& viewState)
 {
 	(void) vk;
-	viewState = VkuIm3dViewState{};
+	viewState.Reset();
 }
 
 Im3d::Mat4 ToIm3D(const glm::mat4& _m)
@@ -460,29 +450,7 @@ Im3d::Mat4 ToIm3D(const glm::mat4& _m)
 void FreeIm3d(VkState& vk, VkuIm3dState& state)
 {
 	(void) vk;
-	state = VkuIm3dState{};
-}
-
-static Material& GetIm3dChunkMaterial(VkState&                 vk,
-                                      ShaderProgram&           shader,
-                                      Material&                firstMaterial,
-                                      Vector<Unique<Material>>& extraMaterials,
-                                      uint32_t                 chunkIndex)
-{
-	if (chunkIndex == 0)
-	{
-		return firstMaterial;
-	}
-
-	while (extraMaterials.size() < chunkIndex)
-	{
-		Material material = Material::Create(vk, shader);
-		material.CreateBuffer(vk, 0, 0);
-		material.CreateBuffer(vk, 0, 1);
-		extraMaterials.push_back(std::make_unique<Material>(std::move(material)));
-	}
-
-	return *extraMaterials[chunkIndex - 1];
+	state.Reset();
 }
 
 void DrawIm3d(VkState&          vk,
@@ -506,96 +474,115 @@ void DrawIm3d(VkState&          vk,
 	CameraUniformData camData{{}, {width, height}};
 	memcpy(&camData.ViewProj[0][0], _viewProj, sizeof(glm::mat4));
 
+	struct Batch
+	{
+		Material*             m_Material             = nullptr;
+		VkPipelineData*       m_Pipeline             = nullptr;
+		uint32_t              m_VerticesPerPrimitive = 0;
+		uint32_t              m_TotalInstances       = 0;
+		Vector<unsigned char> m_VertexBytes;
+	};
+
+	Batch batches[3] = {
+	        {&viewState.m_TrisMaterial, &viewState.m_TrisPipeline, 3, 0, Vector<unsigned char>(*vk.m_CPUAllocator)},
+	        {&viewState.m_LinesMaterial, &viewState.m_LinesPipeline, 2, 0, Vector<unsigned char>(*vk.m_CPUAllocator)},
+	        {&viewState.m_PointsMaterial, &viewState.m_PointsPipeline, 1, 0, Vector<unsigned char>(*vk.m_CPUAllocator)},
+	};
+
+	struct DrawCall
+	{
+		uint32_t m_BatchIndex    = 0;
+		uint32_t m_FirstInstance = 0;
+		uint32_t m_InstanceCount = 0;
+	};
+	Vector<DrawCall> drawCalls(*vk.m_CPUAllocator);
+
 	for (uint32_t i = 0; i < context.getDrawListCount(); i++)
 	{
-		auto              drawList = &context.getDrawLists()[i];
-		int               primVertexCount;
-
-		ShaderProgram*            shader         = nullptr;
-		Material*                 mat            = nullptr;
-		Vector<Unique<Material>>* chunkMaterials = nullptr;
-		VkPipelineLayout*         pipelineLayout = nullptr;
-		VkPipeline*               pipeline       = nullptr;
+		auto*    drawList   = &context.getDrawLists()[i];
+		uint32_t batchIndex = 0;
 		switch (drawList->m_primType)
 		{
 			case Im3d::DrawPrimitiveType::DrawPrimitive_Triangles:
-				shader          = &state.m_TriProg;
-				pipelineLayout  = &viewState.m_TrisPipeline.m_PipelineLayout;
-				pipeline        = &viewState.m_TrisPipeline.m_Pipeline;
-				mat             = &viewState.m_TrisMaterial;
-				chunkMaterials  = &viewState.m_TrisChunkMaterials;
-				primVertexCount = 3;
+				batchIndex = 0;
 				break;
 			case Im3d::DrawPrimitiveType::DrawPrimitive_Lines:
-				shader          = &state.m_LinesProg;
-				pipelineLayout  = &viewState.m_LinesPipeline.m_PipelineLayout;
-				pipeline        = &viewState.m_LinesPipeline.m_Pipeline;
-				mat             = &viewState.m_LinesMaterial;
-				chunkMaterials  = &viewState.m_LinesChunkMaterials;
-				primVertexCount = 2;
+				batchIndex = 1;
 				break;
 			case Im3d::DrawPrimitiveType::DrawPrimitive_Points:
-				shader          = &state.m_PointsProg;
-				pipelineLayout  = &viewState.m_PointsPipeline.m_PipelineLayout;
-				pipeline        = &viewState.m_PointsPipeline.m_Pipeline;
-				mat             = &viewState.m_PointsMaterial;
-				chunkMaterials  = &viewState.m_PointsChunkMaterials;
-				primVertexCount = 1;
+				batchIndex = 2;
 				break;
 			default:
 				VKU_LOG_ERROR("Im3d: unknown primitive type");
-				return;
+				continue;
 		}
 
-		const int               kMaxBufferSize = 64 * 1024;  // assuming 64kb here but the application should check the
-		                                                     // implementation limit
-		const int               kPrimsPerPass  = kMaxBufferSize / (sizeof(Im3d::VertexData) * primVertexCount);
-
-		int                     remainingPrimCount = drawList->m_vertexCount / primVertexCount;
-		const Im3d::VertexData* vertexData         = drawList->m_vertexData;
-		uint32_t                chunkIndex         = 0;
-
-		while (remainingPrimCount > 0)
+		Batch&   batch         = batches[batchIndex];
+		uint32_t instanceCount = drawList->m_vertexCount / batch.m_VerticesPerPrimitive;
+		if (instanceCount == 0)
 		{
-			int passPrimCount   = remainingPrimCount < kPrimsPerPass ? remainingPrimCount : kPrimsPerPass;
-			int passVertexCount = passPrimCount * primVertexCount;
-
-			Material& chunkMaterial =
-			        GetIm3dChunkMaterial(vk, *shader, *mat, *chunkMaterials, chunkIndex);
-
-			chunkMaterial.SetBuffer(frameIndex, 0, 0, vertexData, passVertexCount * sizeof(Im3d::VertexData));
-			chunkMaterial.SetBuffer(frameIndex, 0, 1, camData);
-
-			VkViewport viewport{};
-			viewport.x        = 0.0f;
-			viewport.y        = 0.0f;
-			viewport.width    = static_cast<float>(width);
-			viewport.height   = static_cast<float>(height);
-			viewport.minDepth = 0.0f;
-			viewport.maxDepth = 1.0f;
-
-			VkRect2D scissor{};
-			scissor.offset       = {0, 0};
-			scissor.extent       = VkExtent2D{static_cast<uint32_t>(width), static_cast<uint32_t>(height)};
-			VkDeviceSize sizes[] = {0};
-			vkCmdBindPipeline(buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, *pipeline);
-			vkCmdSetViewport(buffer, 0, 1, &viewport);
-			vkCmdSetScissor(buffer, 0, 1, &scissor);
-			vkCmdBindVertexBuffers(buffer, 0, 1, &state.m_ScreenQuadBuffer.m_GpuBuffer, sizes);
-			vkCmdBindDescriptorSets(buffer,
-			                        VK_PIPELINE_BIND_POINT_GRAPHICS,
-			                        *pipelineLayout,
-			                        0,
-			                        1,
-			                        &chunkMaterial.m_DescriptorSets[0].m_Sets[frameIndex],
-			                        0,
-			                        nullptr);
-
-			vkCmdDraw(buffer, primVertexCount == 3 ? 3 : 4, passPrimCount, 0, 0);
-			vertexData += passVertexCount;
-			remainingPrimCount -= passPrimCount;
-			++chunkIndex;
+			continue;
 		}
+
+		const VkDeviceSize byteCount = static_cast<VkDeviceSize>(drawList->m_vertexCount) * sizeof(Im3d::VertexData);
+		const size_t       oldSize   = batch.m_VertexBytes.size();
+		batch.m_VertexBytes.resize(oldSize + byteCount);
+		memcpy(batch.m_VertexBytes.data() + oldSize, drawList->m_vertexData, byteCount);
+
+		drawCalls.push_back({batchIndex, batch.m_TotalInstances, instanceCount});
+		batch.m_TotalInstances += instanceCount;
+	}
+
+	const Material::BufferBinding vertexBinding{0, 0, 0, Buffer::BufferType::ShaderStorage};
+	const Material::BufferBinding cameraBinding{0, 1, sizeof(CameraUniformData), Buffer::BufferType::Uniform};
+
+	for (Batch& batch : batches)
+	{
+		if (batch.m_TotalInstances == 0)
+		{
+			continue;
+		}
+		if (!batch.m_Material->SetBufferRange(frameIndex,
+		                                      vertexBinding,
+		                                      batch.m_VertexBytes.data(),
+		                                      batch.m_VertexBytes.size()) ||
+		    !batch.m_Material->SetBuffer(frameIndex, cameraBinding, camData))
+		{
+			VKU_LOG_ERROR("Im3d: failed to update material buffers");
+			return;
+		}
+	}
+
+	for (const DrawCall& drawCall : drawCalls)
+	{
+		Batch& batch = batches[drawCall.m_BatchIndex];
+
+		VkViewport viewport{};
+		viewport.x        = 0.0f;
+		viewport.y        = 0.0f;
+		viewport.width    = static_cast<float>(width);
+		viewport.height   = static_cast<float>(height);
+		viewport.minDepth = 0.0f;
+		viewport.maxDepth = 1.0f;
+
+		VkRect2D     scissor{};
+		scissor.offset       = {0, 0};
+		scissor.extent       = VkExtent2D{static_cast<uint32_t>(width), static_cast<uint32_t>(height)};
+		VkDeviceSize sizes[] = {0};
+		vkCmdBindPipeline(buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, batch.m_Pipeline->m_Pipeline);
+		vkCmdSetViewport(buffer, 0, 1, &viewport);
+		vkCmdSetScissor(buffer, 0, 1, &scissor);
+		vkCmdBindVertexBuffers(buffer, 0, 1, &state.m_ScreenQuadBuffer.m_GpuBuffer, sizes);
+		vkCmdBindDescriptorSets(buffer,
+		                        VK_PIPELINE_BIND_POINT_GRAPHICS,
+		                        batch.m_Pipeline->m_PipelineLayout,
+		                        0,
+		                        1,
+		                        &batch.m_Material->m_DescriptorSets[0].m_Sets[frameIndex],
+		                        0,
+		                        nullptr);
+		const uint32_t vertexCount = batch.m_VerticesPerPrimitive == 3 ? 3u : 4u;
+		vkCmdDraw(buffer, vertexCount, drawCall.m_InstanceCount, 0, drawCall.m_FirstInstance);
 	}
 	debug::EndDebugMarker(buffer);
 	if (!drawText)

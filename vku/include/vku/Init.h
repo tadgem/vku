@@ -1,61 +1,20 @@
 #pragma once
 #include "Mesh.h"
 #include "Texture.h"
-#include "vku/Structs.h"
+#include "vku/DeviceInit.h"
+#include "vku/Frame.h"
+#include "vku/Swapchain.h"
+#include "vku/UI.h"
+#include "vku/RenderPass.h"
 
 namespace vku
 {
-
 namespace init
 {
-	const Vector<const char*> s_ValidationLayers         = {"VK_LAYER_KHRONOS_validation"};
-	const Vector<const char*> s_RequiredDeviceExtensions = {"VK_KHR_swapchain"};
-
-	void                            CleanupImGui(VkState& vk, bool destroyPool = true);
-	void                            CleanupNanoVG(VkState& vk);
-	void                            Cleanup(VkState& vk);
-	bool                            CheckValidationLayerSupport(VkState& vk);
-	bool                            CheckDeviceExtensionSupport(VkState& vk, VkPhysicalDevice device);
-	void                            SetupDebugOutput(VkState& vk);
-	void                            CleanupDebugOutput(VkState& vk);
-	void                            ListDeviceExtensions(VkState& vk, VkPhysicalDevice physicalDevice);
-	void                            PopulateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo);
-	void                            InitVulkan(VkState& vk, bool enableSwapchainMsaa = false);
-	void                            InitImGui(VkState& vk);
-	void                            InitNanoVG(VkState& vk);
-	VkApplicationInfo               CreateAppInfo();
-	void                            CreateInstance(VkState& vk);
-	void                            CleanupVulkan(VkState& vk);
-	QueueFamilyIndices              FindQueueFamilies(VkState& vk, VkPhysicalDevice physicalDevice);
-	SwapChainSupportDetais          GetSwapChainSupportDetails(VkState& vk, VkPhysicalDevice physicalDevice);
-	bool                            IsDeviceSuitable(VkState& vk, VkPhysicalDevice physicalDevice);
-	uint32_t                        AssessDeviceSuitability(VkPhysicalDevice physicalDevice);
-	void                            PickPhysicalDevice(VkState& vk);
-	void                            CreateLogicalDevice(VkState& vk);
-	void                            GetQueueHandles(VkState& vk);
-	VkSurfaceFormatKHR              ChooseSwapChainSurfaceFormat(Vector<VkSurfaceFormatKHR> availableFormats);
-	VkPresentModeKHR                ChooseSwapChainPresentMode(VkState& vk, Vector<VkPresentModeKHR> availableModes);
-	void                            CreateSwapChain(VkState& vk);
-	void                            CreateSwapChainFramebuffers(VkState& vk);
-	void                            CreateSwapChainImageViews(VkState& vk);
-	void                            CleanupSwapChain(VkState& vk);
-	void                            RecreateSwapChain(VkState& vk);
-	bool                            BeginFrame(VkState& vk);
-	void                            CreateSwapChainColourTexture(VkState& vk, bool enableMsaa = false);
-	void                            CreateSwapChainDepthTexture(VkState& vk, bool enableMsaa = false);
-	VkExtent2D                      ChooseSwapExtent(VkState& vk, VkSurfaceCapabilitiesKHR& surfaceCapabilities);
-	void                            CreateCommandPool(VkState& vk);
-	void                            CreateDescriptorSetAllocator(VkState& vk);
-	void                            CreateSemaphores(VkState& vk);
-	void                            CreateFences(VkState& vk);
-	void                            CreateCommandBuffers(VkState& vk);
-	void                            ClearCommandBuffers(VkState& vk);
-	void                            CreateVmaAllocator(VkState& vk);
-	void                            GetMaxUsableSampleCount(VkState& vk);
-	Vector<VkExtensionProperties>   GetDeviceAvailableExtensions(IAllocator& alloc, VkPhysicalDevice physicalDevice);
-	void                            EnableCommonExtensions(VkState& vk);
-	void                            CreateBuiltInRenderPasses(VkState& vk);
-	void                            Quit(VkState& vk);
+	void Cleanup(VkState& vk);
+	void InitVulkan(VkState& vk, bool enableSwapchainMsaa = false);
+	void CreateBuiltInRenderPasses(VkState& vk);
+	void Quit(VkState& vk);
 
 	// Owns the VkState in stable storage so resources created during creation
 	// keep a valid owner pointer for their entire lifetime.

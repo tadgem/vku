@@ -1,10 +1,9 @@
 #pragma once
-#include "backends/imgui_impl_vulkan.h"
-#include "vku/Structs.h"
-#include "vku/Texture.h"
+#include "vku/Device.h"
 
 namespace vku
 {
+	VkDescriptorSet AddImGuiTextureDescriptor(VkState& vk, VkSampler sampler, VkImageView imageView);
 namespace textures
 {
 	[[nodiscard]] uint32_t GetFormatSize(VkFormat format);
@@ -181,7 +180,7 @@ public:
 		VkDescriptorSet imguiTextureHandle = VK_NULL_HANDLE;
 		if (vk.m_UseImGui)
 		{
-			imguiTextureHandle = ImGui_ImplVulkan_AddTexture(sampler, imageView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+			imguiTextureHandle = AddImGuiTextureDescriptor(vk, sampler, imageView);
 		}
 
 		return Texture(vk, image, imageView, memory, sampler, format, sampleCount, imguiTextureHandle);
@@ -206,7 +205,7 @@ public:
 		if (vk.m_UseImGui)
 		{
 			imguiTextureHandle =
-			        ImGui_ImplVulkan_AddTexture(sampler, imageView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+			        AddImGuiTextureDescriptor(vk, sampler, imageView);
 		}
 
 		return Texture(vk, image, imageView, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, imguiTextureHandle);

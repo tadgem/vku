@@ -3,6 +3,7 @@
 #include "Im3D/im3d_vku.h"
 #include "ImGui/vku_extensions.h"
 #include "example-common.h"
+#include "imgui.h"
 #include "vku/Material.h"
 #include "vku/Shader.h"
 

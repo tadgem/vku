@@ -1,4 +1,10 @@
+#include "volk.h"
 #include "vku/RenderPass.h"
+
+#include "vku/Init.h"
+#include "vku/Log.h"
+#include "vku/Macros.h"
+#include "vku/Utils.h"
 
 #include "vku/Log.h"
 
@@ -124,4 +130,118 @@ void vku::render_passes::BeginSwapchainRenderPass(vku::VkState& vk, VkCommandBuf
 
 	vkCmdSetViewport(cmd, 0, 1, &viewport);
 	vkCmdSetScissor(cmd, 0, 1, &scissor);
+}
+
+void vku::init::CreateBuiltInRenderPasses(vku::VkState& vk)
+{
+	STLAllocator<VkAttachmentDescription> ada(*vk.m_CPUAllocator);
+	{
+		Vector<VkAttachmentDescription> colourAttachmentDescriptions(ada);
+		Vector<VkAttachmentDescription> resolveAttachmentDescriptions(ada);
+		VkAttachmentDescription         depthAttachmentDescription{};
+
+		VkAttachmentDescription         colorAttachment{};
+		colorAttachment.format         = vk.m_SwapChainImageFormat;
+		colorAttachment.samples        = vk.m_UseSwapchainMsaa ? vk.m_MaxMsaaSamples : VK_SAMPLE_COUNT_1_BIT;
+		colorAttachment.loadOp         = VK_ATTACHMENT_LOAD_OP_CLEAR;
+		colorAttachment.storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
+		colorAttachment.stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		colorAttachment.initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
+		if (vk.m_UseSwapchainMsaa)
+		{
+			colorAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+		}
+		else
+		{
+			colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+		}
+		colourAttachmentDescriptions.push_back(colorAttachment);
+
+		depthAttachmentDescription.format  = utils::FindDepthFormat(vk);
+		depthAttachmentDescription.samples = vk.m_UseSwapchainMsaa ? vk.m_MaxMsaaSamples : VK_SAMPLE_COUNT_1_BIT;
+		;
+		depthAttachmentDescription.loadOp         = VK_ATTACHMENT_LOAD_OP_CLEAR;
+		depthAttachmentDescription.storeOp        = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		depthAttachmentDescription.stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		depthAttachmentDescription.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		depthAttachmentDescription.initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
+		depthAttachmentDescription.finalLayout    = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+		VkAttachmentDescription colorAttachmentResolve{};
+		if (vk.m_UseSwapchainMsaa)
+		{
+			colorAttachmentResolve.format         = vk.m_SwapChainImageFormat;
+			colorAttachmentResolve.samples        = VK_SAMPLE_COUNT_1_BIT;
+			colorAttachmentResolve.loadOp         = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+			colorAttachmentResolve.storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
+			colorAttachmentResolve.stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+			colorAttachmentResolve.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+			colorAttachmentResolve.initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
+			colorAttachmentResolve.finalLayout    = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+			resolveAttachmentDescriptions.push_back(colorAttachmentResolve);
+		}
+
+		render_passes::CreateRenderPass(vk,
+		                                vk.m_SwapchainImageRenderPass,
+		                                colourAttachmentDescriptions,
+		                                resolveAttachmentDescriptions,
+		                                true,
+		                                depthAttachmentDescription,
+		                                VK_ATTACHMENT_LOAD_OP_CLEAR);
+	}
+	{
+		Vector<VkAttachmentDescription> colourAttachmentDescriptions(ada);
+		Vector<VkAttachmentDescription> resolveAttachmentDescriptions(ada);
+		VkAttachmentDescription         depthAttachmentDescription{};
+
+		VkAttachmentDescription         colorAttachment{};
+		colorAttachment.format         = vk.m_SwapChainImageFormat;
+		colorAttachment.samples        = vk.m_UseSwapchainMsaa ? vk.m_MaxMsaaSamples : VK_SAMPLE_COUNT_1_BIT;
+		colorAttachment.loadOp         = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		colorAttachment.storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
+		colorAttachment.stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		colorAttachment.initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
+		if (vk.m_UseSwapchainMsaa)
+		{
+			colorAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+		}
+		else
+		{
+			colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+		}
+		colourAttachmentDescriptions.push_back(colorAttachment);
+
+		depthAttachmentDescription.format  = utils::FindDepthFormat(vk);
+		depthAttachmentDescription.samples = vk.m_UseSwapchainMsaa ? vk.m_MaxMsaaSamples : VK_SAMPLE_COUNT_1_BIT;
+		;
+		depthAttachmentDescription.loadOp         = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		depthAttachmentDescription.storeOp        = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		depthAttachmentDescription.stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		depthAttachmentDescription.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		depthAttachmentDescription.initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
+		depthAttachmentDescription.finalLayout    = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+		VkAttachmentDescription colorAttachmentResolve{};
+		if (vk.m_UseSwapchainMsaa)
+		{
+			colorAttachmentResolve.format         = vk.m_SwapChainImageFormat;
+			colorAttachmentResolve.samples        = VK_SAMPLE_COUNT_1_BIT;
+			colorAttachmentResolve.loadOp         = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+			colorAttachmentResolve.storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
+			colorAttachmentResolve.stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+			colorAttachmentResolve.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+			colorAttachmentResolve.initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
+			colorAttachmentResolve.finalLayout    = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+			resolveAttachmentDescriptions.push_back(colorAttachmentResolve);
+		}
+		render_passes::CreateRenderPass(vk,
+		                                vk.m_ImGuiRenderPass,
+		                                colourAttachmentDescriptions,
+		                                resolveAttachmentDescriptions,
+		                                true,
+		                                depthAttachmentDescription,
+		                                VK_ATTACHMENT_LOAD_OP_DONT_CARE);
+	}
 }
