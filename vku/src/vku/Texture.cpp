@@ -509,9 +509,8 @@ void vku::textures::CreateTexture(VkState&        vk,
 {
 	bool         generateMips = numMips != nullptr;
 
-	int          texWidth, texHeight, texChannels;
-	stbi_uc*     pixels    = stbi_load(path, &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
-	VkDeviceSize imageSize = texWidth * texHeight * 4;
+	int          texWidth = 0, texHeight = 0, texChannels = 0;
+	stbi_uc*     pixels = stbi_load(path, &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
 
 	if (!pixels)
 	{
@@ -519,10 +518,14 @@ void vku::textures::CreateTexture(VkState&        vk,
 		return;
 	}
 
+	const uint32_t     width     = static_cast<uint32_t>(texWidth);
+	const uint32_t     height    = static_cast<uint32_t>(texHeight);
+	const VkDeviceSize imageSize = static_cast<VkDeviceSize>(width) * static_cast<VkDeviceSize>(height) * 4ULL;
+
 	uint32_t mips = 1;
 	if (generateMips)
 	{
-		mips     = static_cast<uint32_t>(std::floor(std::log2(std::max(texWidth, texHeight)))) + 1;
+		mips     = static_cast<uint32_t>(std::floor(std::log2(static_cast<double>(std::max(width, height))))) + 1U;
 		*numMips = mips;
 	}
 
@@ -537,8 +540,8 @@ void vku::textures::CreateTexture(VkState&        vk,
 	stbi_image_free(pixels);
 
 	CreateImage(vk,
-	            texWidth,
-	            texHeight,
+	            width,
+	            height,
 	            mips,
 	            VK_SAMPLE_COUNT_1_BIT,
 	            format,
@@ -550,13 +553,13 @@ void vku::textures::CreateTexture(VkState&        vk,
 	CreateImageView(vk, image, format, mips, VK_IMAGE_ASPECT_COLOR_BIT, imageView);
 
 	TransitionImageLayout(vk, image, format, mips, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-	CopyBufferToImage(vk, stagingBuffer.m_GpuBuffer, image, texWidth, texHeight);
+	CopyBufferToImage(vk, stagingBuffer.m_GpuBuffer, image, width, height);
 
 	GenerateMips(vk,
 	             image,
 	             format,
-	             static_cast<uint32_t>(texWidth),
-	             static_cast<uint32_t>(texHeight),
+	             width,
+	             height,
 	             mips,
 	             VK_FILTER_LINEAR);
 
@@ -576,9 +579,13 @@ void vku::textures::CreateTextureFromMemory(VkState&        vk,
 {
 	bool     generateMips = numMips != nullptr;
 
-	int      texWidth, texHeight, texChannels;
-	stbi_uc* pixels = stbi_load_from_memory(tex_data, dataSize, &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
-	VkDeviceSize imageSize = texWidth * texHeight * 4;
+	int      texWidth = 0, texHeight = 0, texChannels = 0;
+	stbi_uc* pixels = stbi_load_from_memory(tex_data,
+	                                        static_cast<int>(dataSize),
+	                                        &texWidth,
+	                                        &texHeight,
+	                                        &texChannels,
+	                                        STBI_rgb_alpha);
 
 	if (!pixels)
 	{
@@ -586,10 +593,14 @@ void vku::textures::CreateTextureFromMemory(VkState&        vk,
 		return;
 	}
 
+	const uint32_t     width     = static_cast<uint32_t>(texWidth);
+	const uint32_t     height    = static_cast<uint32_t>(texHeight);
+	const VkDeviceSize imageSize = static_cast<VkDeviceSize>(width) * static_cast<VkDeviceSize>(height) * 4ULL;
+
 	uint32_t mips = 1;
 	if (generateMips)
 	{
-		mips     = static_cast<uint32_t>(std::floor(std::log2(std::max(texWidth, texHeight)))) + 1;
+		mips     = static_cast<uint32_t>(std::floor(std::log2(static_cast<double>(std::max(width, height))))) + 1U;
 		*numMips = mips;
 	}
 
@@ -603,8 +614,8 @@ void vku::textures::CreateTextureFromMemory(VkState&        vk,
 	stbi_image_free(pixels);
 
 	CreateImage(vk,
-	            texWidth,
-	            texHeight,
+	            width,
+	            height,
 	            mips,
 	            VK_SAMPLE_COUNT_1_BIT,
 	            format,
@@ -616,13 +627,13 @@ void vku::textures::CreateTextureFromMemory(VkState&        vk,
 	CreateImageView(vk, image, format, mips, VK_IMAGE_ASPECT_COLOR_BIT, imageView);
 
 	TransitionImageLayout(vk, image, format, mips, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-	CopyBufferToImage(vk, stagingBuffer.m_GpuBuffer, image, texWidth, texHeight);
+	CopyBufferToImage(vk, stagingBuffer.m_GpuBuffer, image, width, height);
 
 	GenerateMips(vk,
 	             image,
 	             format,
-	             static_cast<uint32_t>(texWidth),
-	             static_cast<uint32_t>(texHeight),
+	             width,
+	             height,
 	             mips,
 	             VK_FILTER_LINEAR);
 
@@ -641,9 +652,13 @@ void vku::textures::CreateTexture3DFromMemory(VkState&        vk,
 {
 	bool     generateMips = numMips != nullptr;
 
-	int      texWidth, texHeight, texChannels;
-	stbi_uc* pixels = stbi_load_from_memory(tex_data, dataSize, &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
-	VkDeviceSize imageSize = texWidth * texHeight * 4;
+	int      texWidth = 0, texHeight = 0, texChannels = 0;
+	stbi_uc* pixels = stbi_load_from_memory(tex_data,
+	                                        static_cast<int>(dataSize),
+	                                        &texWidth,
+	                                        &texHeight,
+	                                        &texChannels,
+	                                        STBI_rgb_alpha);
 
 	if (!pixels)
 	{
@@ -651,10 +666,14 @@ void vku::textures::CreateTexture3DFromMemory(VkState&        vk,
 		return;
 	}
 
+	const uint32_t     width     = static_cast<uint32_t>(texWidth);
+	const uint32_t     height    = static_cast<uint32_t>(texHeight);
+	const VkDeviceSize imageSize = static_cast<VkDeviceSize>(width) * static_cast<VkDeviceSize>(height) * 4ULL;
+
 	uint32_t mips = 1;
 	if (generateMips)
 	{
-		mips     = static_cast<uint32_t>(std::floor(std::log2(std::max(texWidth, texHeight)))) + 1;
+		mips     = static_cast<uint32_t>(std::floor(std::log2(static_cast<double>(std::max(width, height))))) + 1U;
 		*numMips = mips;
 	}
 
@@ -667,8 +686,8 @@ void vku::textures::CreateTexture3DFromMemory(VkState&        vk,
 	stbi_image_free(pixels);
 
 	CreateImage(vk,
-	            texWidth,
-	            texHeight,
+	            width,
+	            height,
 	            mips,
 	            VK_SAMPLE_COUNT_1_BIT,
 	            format,
@@ -680,13 +699,13 @@ void vku::textures::CreateTexture3DFromMemory(VkState&        vk,
 	CreateImageView(vk, image, format, mips, VK_IMAGE_ASPECT_COLOR_BIT, imageView);
 
 	TransitionImageLayout(vk, image, format, mips, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-	CopyBufferToImage(vk, stagingBuffer.m_GpuBuffer, image, texWidth, texHeight);
+	CopyBufferToImage(vk, stagingBuffer.m_GpuBuffer, image, width, height);
 
 	GenerateMips(vk,
 	             image,
 	             format,
-	             static_cast<uint32_t>(texWidth),
-	             static_cast<uint32_t>(texHeight),
+	             width,
+	             height,
 	             mips,
 	             VK_FILTER_LINEAR);
 
@@ -723,8 +742,8 @@ void vku::textures::GenerateMips(VkState& vk,
 	barrier.subresourceRange.layerCount     = 1;
 	barrier.subresourceRange.levelCount     = 1;
 
-	int32_t mipWidth                        = imageWidth;
-	int32_t mipHeight                       = imageHeight;
+	int32_t mipWidth                        = static_cast<int32_t>(imageWidth);
+	int32_t mipHeight                       = static_cast<int32_t>(imageHeight);
 
 	// All mip levels are in TRANSFER_DST_OPTIMAL on entry (the caller transitions
 	// them before uploading). Blit each level into the next, restoring the source

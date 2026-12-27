@@ -1,7 +1,15 @@
 cmake_minimum_required(VERSION 3.22)
 project(vku-all)
 
+include(cmake/VkuWarnings.cmake)
+
 set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Third-party dependencies manage their own diagnostics; keep their headers
+# system so they do not enter the vku warning baseline.
+set(ASSIMP_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE)
 
 set(SDL_STATIC TRUE CACHE INTERNAL TRUE)
 set(CMAKE_SUPPRESS_REGENERATION true)

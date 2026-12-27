@@ -25,35 +25,30 @@ add_library(${PROJECT_NAME}
         ${VKU_EXTERNAL_SOURCES}
 )
 
-if (COMMAND set_warnings_as_errors)
-    set_warnings_as_errors(${PROJECT_NAME})
-    if (COMMAND suppress_warnings_as_errors_sources)
-        suppress_warnings_as_errors_sources(
-                ${VKU_THIRD_PARTY_SOURCES}
-                ${VKU_EXTERNAL_SOURCES}
-        )
-    endif ()
-endif ()
+vku_set_warnings_as_errors(${PROJECT_NAME})
+vku_suppress_warnings_as_errors_sources(
+        ${VKU_THIRD_PARTY_SOURCES}
+        ${VKU_EXTERNAL_SOURCES}
+)
 
-set(VKU_INCLUDES
+set(VKU_THIRD_PARTY_INCLUDES
         ${GLM_INCLUDES}
         ${SHADERC_INCLUDES}
         ${SHADERC_UTIL_INCLUDES}
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${IMGUI_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/include/Im3D
         ${CMAKE_CURRENT_SOURCE_DIR}/include/ThirdParty
         CACHE INTERNAL "")
 
+set(VKU_INCLUDES
+        ${VKU_THIRD_PARTY_INCLUDES}
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        CACHE INTERNAL "")
+
 target_include_directories(${PROJECT_NAME} PUBLIC
-        ${GLM_INCLUDES}
-        ${SHADERC_INCLUDES}
-        ${SHADERC_UTIL_INCLUDES}
         ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC
-        ${IMGUI_DIR}
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/Im3D
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/ThirdParty)
+        ${VKU_THIRD_PARTY_INCLUDES})
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC IMGUI_IMPL_VULKAN_USE_VOLK)
 

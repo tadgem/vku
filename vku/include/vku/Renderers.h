@@ -25,6 +25,7 @@ class ImGuiRenderer
 public:
 	explicit ImGuiRenderer(VkState& vk) : m_VK(&vk) {}
 
+	bool Valid() const;
 	void RenderDrawData(VkCommandBuffer& cmd) const;
 
 private:

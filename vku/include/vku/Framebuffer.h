@@ -33,7 +33,7 @@ public:
 		a.m_SampleCount      = sampleCount;
 
 		VkImageTiling tiling = VK_IMAGE_TILING_OPTIMAL;
-		for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
+		for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 		{
 			a.m_AttachmentSwapchainImages.push_back(Texture::CreateAttachment(vk,
 			                                                                  resolution.width,
@@ -65,7 +65,7 @@ public:
 		a.m_Format           = utils::FindDepthFormat(vk);
 		a.m_SampleCount      = sampleCount;
 		VkImageTiling tiling = VK_IMAGE_TILING_OPTIMAL;
-		for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
+		for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 		{
 			a.m_AttachmentSwapchainImages.push_back(Texture::CreateAttachment(vk,
 			                                                                  resolution.width,

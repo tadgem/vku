@@ -105,7 +105,7 @@ VkDescriptorPool vku::DescriptorSetAllocator::CreatePool(IAllocator& alloc, VkDe
 	Vector<VkDescriptorPoolSize>       poolSizes(dpsa);
 	for (PoolSizeRatio ratio : m_Ratios)
 	{
-		uint32_t count = static_cast<uint32_t>(ratio.m_Ratio * setCount);
+		uint32_t count = static_cast<uint32_t>(ratio.m_Ratio * static_cast<float>(setCount));
 		// Descriptor pools reject zero-sized entries; always reserve at least one.
 		if (count == 0)
 		{

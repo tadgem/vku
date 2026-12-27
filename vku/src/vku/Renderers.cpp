@@ -27,9 +27,14 @@ void vku::NanoVGRenderer::EndFrame()
 	nvgEndFrame(Context());
 }
 
+bool vku::ImGuiRenderer::Valid() const
+{
+	return m_VK != nullptr && m_VK->m_LogicalDevice != VK_NULL_HANDLE;
+}
+
 void vku::ImGuiRenderer::RenderDrawData(VkCommandBuffer& cmd) const
 {
-	VKU_ASSERT(m_VK != nullptr && m_VK->m_LogicalDevice != VK_NULL_HANDLE, "ImGui renderer requires a valid VkState");
+	VKU_ASSERT(Valid(), "ImGui renderer requires a valid VkState");
 	ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), cmd);
 }
 

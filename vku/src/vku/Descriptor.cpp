@@ -26,9 +26,8 @@ namespace descriptor
 				continue;
 			}
 
-			int  start   = static_cast<int>(clean.size() - 1);
 			bool updated = false;
-			for (int i = start; i >= 0; i--)
+			for (size_t i = clean.size(); i-- > 0;)
 			{
 				auto& newLayoutSet = clean[i];
 				if (newLayoutSet.binding == layoutSetData.binding)
@@ -200,7 +199,6 @@ namespace descriptor
 		layoutInfo.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
 		layoutInfo.bindingCount = static_cast<uint32_t>(cleanBindings.size());
 		layoutInfo.pBindings    = cleanBindings.data();
-		layoutInfo.bindingCount = cleanBindings.size();
 
 		VK_CHECK(vkCreateDescriptorSetLayout(vk.m_LogicalDevice, &layoutInfo, nullptr, &descriptorSetLayout))
 	}

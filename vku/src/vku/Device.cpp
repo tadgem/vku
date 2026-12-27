@@ -288,11 +288,11 @@ vku::QueueFamilyIndices vku::init::FindQueueFamilies(VkState& vk, VkPhysicalDevi
 		}
 
 		VkBool32 presentSupport = VK_FALSE;
-		vkGetPhysicalDeviceSurfaceSupportKHR(m_PhysicalDevice, i, vk.m_Surface, &presentSupport);
+		vkGetPhysicalDeviceSurfaceSupportKHR(m_PhysicalDevice, static_cast<uint32_t>(i), vk.m_Surface, &presentSupport);
 
 		if (presentSupport == VK_TRUE)
 		{
-			indices.m_QueueFamilies[QueueFamilyType::Present] = i;
+			indices.m_QueueFamilies[QueueFamilyType::Present] = static_cast<uint32_t>(i);
 		}
 	}
 	return indices;

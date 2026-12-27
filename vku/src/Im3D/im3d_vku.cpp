@@ -107,7 +107,7 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	                                                                              tris_raster_state,
 	                                                                              vk.m_SwapChainImageExtent,
 	                                                                              formats.data(),
-	                                                                              formats.size());
+	                                                                              static_cast<uint32_t>(formats.size()));
 
 	Material       tris_material = Material::Create(vk, state.m_TriProg);
 	tris_material.CreateBuffer(vk, 0, 1);
@@ -132,7 +132,7 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	                                                                                    points_raster_state,
 	                                                                                    vk.m_SwapChainImageExtent,
 	                                                                                    formats.data(),
-	                                                                                    formats.size());
+	                                                                                    static_cast<uint32_t>(formats.size()));
 
 	Material           points_material = Material::Create(vk, state.m_PointsProg);
 	points_material.CreateBuffer(vk, 0, 1);
@@ -156,7 +156,7 @@ VkuIm3dViewState AddIm3dForViewport(VkState&      vk,
 	                                                                                   lines_raster_state,
 	                                                                                   vk.m_SwapChainImageExtent,
 	                                                                                   formats.data(),
-	                                                                                   formats.size());
+	                                                                                   static_cast<uint32_t>(formats.size()));
 
 	Material           lines_material = Material::Create(vk, state.m_LinesProg);
 	lines_material.CreateBuffer(vk, 0, 1);
@@ -367,7 +367,7 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	                                                                              tris_raster_state,
 	                                                                              vk.m_SwapChainImageExtent,
 	                                                                              formats.data(),
-	                                                                              formats.size());
+	                                                                              static_cast<uint32_t>(formats.size()));
 
 	Material       tris_material = Material::Create(vk, state.m_TriProg);
 	tris_material.CreateBuffer(vk, 0, 1);
@@ -392,7 +392,7 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	                                                                                    points_raster_state,
 	                                                                                    vk.m_SwapChainImageExtent,
 	                                                                                    formats.data(),
-	                                                                                    formats.size());
+	                                                                                    static_cast<uint32_t>(formats.size()));
 
 	Material           points_material = Material::Create(vk, state.m_PointsProg);
 	points_material.CreateBuffer(vk, 0, 1);
@@ -416,7 +416,7 @@ VkuIm3dViewState AddIm3dForForwardPass(VkState& vk, VkuIm3dState& state, bool en
 	                                                                                   lines_raster_state,
 	                                                                                   vk.m_SwapChainImageExtent,
 	                                                                                   formats.data(),
-	                                                                                   formats.size());
+	                                                                                   static_cast<uint32_t>(formats.size()));
 
 	Material           lines_material = Material::Create(vk, state.m_LinesProg);
 	lines_material.CreateBuffer(vk, 0, 1);

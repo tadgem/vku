@@ -26,7 +26,10 @@ public:
 	{
 		SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS);
 		SDL_Window* window =
-		        SDL_CreateWindow(vk.m_AppName.c_str(), width, height, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE);
+		        SDL_CreateWindow(vk.m_AppName.c_str(),
+		                         static_cast<int>(width),
+		                         static_cast<int>(height),
+		                         SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE);
 		m_SdlHandle       = new VulkanAPIWindowHandle_SDL(window);
 		vk.m_WindowHandle = m_SdlHandle;
 	}

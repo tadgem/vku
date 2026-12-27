@@ -135,7 +135,7 @@ void vku::Framebuffer::BuildRenderPasses(vku::VkState& vk)
 	                                m_AttachmentLoadOp);
 
 	STLAllocator<VkImageView> iva(*vk.m_CPUAllocator);
-	for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
+	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 	{
 		Vector<VkImageView> framebufferAttachments(iva);
 		for (auto& colour : m_ColourAttachments)
@@ -180,7 +180,7 @@ void vku::Framebuffer::BeginDynamicRendering(vku::VkState& vk, VkCommandBuffer& 
 		curr.imageLayout                  = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
 		curr.loadOp                       = m_AttachmentLoadOp;
 		curr.storeOp                      = VK_ATTACHMENT_STORE_OP_STORE;
-		curr.clearValue                   = {0.0f, 0.0f, 0.0f, 1.0f};
+		curr.clearValue.color             = {{0.0f, 0.0f, 0.0f, 1.0f}};
 		colourInfos.push_back(curr);
 	}
 	Vector<VkRenderingAttachmentInfoKHR> depthInfos(raia);
@@ -210,7 +210,7 @@ void vku::Framebuffer::BeginDynamicRendering(vku::VkState& vk, VkCommandBuffer& 
 		curr.resolveImageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
 		curr.loadOp             = m_AttachmentLoadOp;
 		curr.storeOp            = VK_ATTACHMENT_STORE_OP_STORE;
-		curr.clearValue         = {0.0f, 0.0f, 0.0f, 1.0f};
+		curr.clearValue.color   = {{0.0f, 0.0f, 0.0f, 1.0f}};
 		resolveInfos.push_back(curr);
 	}
 

@@ -652,7 +652,7 @@ int main()
 
 		// create vertex and index buffer
 		// allocate materials instead of raw buffers etc.
-		RenderModel m = CreateRenderModelGbuffer(vk, "assets/sponza/Sponza.gltf", gbufferProg);
+		RenderModel m = CreateRenderModelGbuffer(vk, "assets/Sponza/Sponza.gltf", gbufferProg);
 
 		while (vk.m_Backend->ShouldRun(vk))
 		{

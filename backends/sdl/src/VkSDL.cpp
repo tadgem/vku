@@ -89,7 +89,8 @@ bool vku::VkSDL::ShouldRun(VkState& vk)
 void vku::VkSDL::PreFrame(VkState& vk)
 {
 	uint64_t currentFrame = SDL_GetPerformanceCounter();
-	vk.m_DeltaTime        = (currentFrame - vk.m_LastFrameTime) / (double) SDL_GetPerformanceFrequency();
+	vk.m_DeltaTime        = static_cast<double>(currentFrame - vk.m_LastFrameTime) /
+		                 static_cast<double>(SDL_GetPerformanceFrequency());
 	vk.m_LastFrameTime    = currentFrame;
 	SDL_Event sdl_event;
 	while (SDL_PollEvent(&sdl_event))
@@ -136,7 +137,8 @@ void vku::VkSDL::Run(VkState& vk, std::function<void()> callback)
 	while (vk.m_ShouldRun)
 	{
 		uint64_t currentFrame = SDL_GetPerformanceCounter();
-		vk.m_DeltaTime        = (currentFrame - vk.m_LastFrameTime) / (double) SDL_GetPerformanceFrequency();
+		vk.m_DeltaTime        = static_cast<double>(currentFrame - vk.m_LastFrameTime) /
+		                 static_cast<double>(SDL_GetPerformanceFrequency());
 		SDL_Event sdl_event;
 		while (SDL_PollEvent(&sdl_event))
 		{
@@ -194,12 +196,12 @@ VkExtent2D vku::VkSDL::GetMaxFramebufferResolution(VkState& vk)
 
 			if (res.width < static_cast<uint32_t>(displayMode.w))
 			{
-				res.width = displayMode.w;
+				res.width = static_cast<uint32_t>(displayMode.w);
 			}
 
 			if (res.height < static_cast<uint32_t>(displayMode.h))
 			{
-				res.height = displayMode.h;
+				res.height = static_cast<uint32_t>(displayMode.h);
 			}
 		}
 		SDL_free(displayModes);

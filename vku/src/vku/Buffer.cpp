@@ -91,11 +91,11 @@ ShaderBufferFrameData buffers::CreateUniformBuffers(VkState& vk, VkDeviceSize bu
 
 	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 	{
-		uniformData.m_UniformBuffers[i] = std::move(std::make_unique<MappedBuffer>(
+		uniformData.m_UniformBuffers[i] = std::make_unique<MappedBuffer>(
 		        CreateMappedBuffer(vk,
 		                           static_cast<uint32_t>(bufferSize),
 		                           VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
-		                           VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)));
+		                           VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT));
 	}
 	return uniformData;
 }
@@ -112,8 +112,8 @@ ShaderBufferFrameData buffers::CreateShaderStorageBuffers(VkState&           vk,
 	}
 	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 	{
-		uniformData.m_UniformBuffers[i] = std::move(std::make_unique<MappedBuffer>(CreateMappedBuffer(
-		        vk, static_cast<uint32_t>(bufferSize), usageFlags, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)));
+		uniformData.m_UniformBuffers[i] = std::make_unique<MappedBuffer>(CreateMappedBuffer(
+		        vk, static_cast<uint32_t>(bufferSize), usageFlags, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT));
 	}
 	return uniformData;
 }
@@ -304,7 +304,7 @@ void vku::ShaderBufferFrameData::SetBytes(uint32_t frameIndex, const void* data,
 bool vku::ShaderBufferFrameData::Ready() const
 {
 	bool ready = true;
-	for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
+	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 	{
 		if (m_UniformBuffers[i].get() == nullptr)
 		{
